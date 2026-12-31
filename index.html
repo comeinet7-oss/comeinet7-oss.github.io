@@ -12,7 +12,7 @@ html,body{height:100%;overflow:hidden;font-family:"Pretendard","Apple SD Gothic 
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
-#app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
 header{background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;z-index:5}
 h1{font-size:20px;font-weight:800;white-space:nowrap}
 .seg,.chips{display:flex;gap:6px;flex-wrap:nowrap}
@@ -24,7 +24,7 @@ h1{font-size:20px;font-weight:800;white-space:nowrap}
 .b.c1[aria-pressed=true]{background:var(--pb);border-color:var(--pb)}
 #q{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:16px;width:220px;margin-left:auto}
 #wrap{position:relative;min-height:0}
-#map,#rv{position:absolute;inset:0}
+#map,#rv{position:absolute;inset:0}#map{z-index:0;isolation:isolate}
 #rv{display:none;background:#222;z-index:6}
 #rvx{position:absolute;top:14px;left:14px;z-index:7;display:none}
 .tool{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;z-index:4}
@@ -45,8 +45,8 @@ h1{font-size:20px;font-weight:800;white-space:nowrap}
 #card .no{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:16px;color:var(--sub);padding-right:44px}
 .tg{border-radius:6px;padding:3px 9px;font-size:14px;font-weight:700;color:#fff}
 .tg.c0{background:var(--ct)}.tg.c1{background:var(--pb)}.tg.w{background:#b3261e}
-dl{display:grid;grid-template-columns:auto 1fr;gap:0 12px;margin:14px 0 4px;font-size:17px}
-dt{color:var(--sub);padding:9px 0;border-top:1px solid #e9edf2;white-space:nowrap}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0;margin:14px 0 4px;font-size:17px}
+dt{color:var(--sub);padding:9px 12px 9px 0;border-top:1px solid #e9edf2;white-space:nowrap}
 dd{margin:0;padding:9px 0;border-top:1px solid #e9edf2;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 dd.lo{color:#c0301c;font-size:19px}
 .near{margin-top:8px;font-size:16px;line-height:1.6}
@@ -124,7 +124,7 @@ function one(p,lv){const g=p.g,m=Math.min(...g.map(r=>r[6])),c='c'+(g.every(r=>r
 function list(g){sel=null;clear();const c=$('#card');c.style.display='block';c.scrollTop=0;c.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>한 자리에 ${g.length}건</h2><div style="margin-top:12px">${[...g].sort((a,b)=>a[6]-b[6]).map(r=>`<button class="li" data-i="${R.indexOf(r)}"><b>${sh(r[6])}</b>${E(r[2].replace(/^(\S+\s+){2}/,''))}<br><span style="color:var(--sub)">${E(r[1])}</span></button>`).join('')}</div>`}
 function clear(){geo.forEach(o=>o.setMap(null));geo=[];seq++}
 function open_(r,go){sel=r;clear();const c=$('#card'),p=LL(r),pc=r[5]?Math.round(r[6]/r[5]*100):0;
- if(go){map.setLevel(3);map.setCenter(p)}
+ if(go){map.setLevel(3);map.setCenter(p);/* 설명 칸에 가리지 않게 */if(map.panBy)innerWidth<=760?map.panBy(0,Math.round(innerHeight*.2)):map.panBy(-180,0)}
  history.replaceState(null,'','#'+encodeURIComponent(r[1]));
  const no=r[1].match(/20\d\d타경\d+/)||[r[1]];
  c.style.display='block';c.scrollTop=0;
