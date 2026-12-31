@@ -179,7 +179,7 @@ function open_(r,go){sel=cur=r;clear();const c=$('#card'),p=LL(r),pc=r[5]?Math.r
  const no=r[1].match(/20\d\d타경\d+/)||[r[1]];
  c.style.display='block';c.scrollTop=0;
  c.innerHTML=`<button class="x" aria-label="닫기">×</button>${bk()}<div class="no"><span class="tg c${r[0]}">${r[0]?KD[r[13]]:'법원 경매'}</span><span>${E(r[1])}</span></div><h2>${E(r[2])}</h2>
- ${r[11]||!r[12]?`<div style="margin-top:10px;display:flex;gap:6px">${r[11]?'<span class="tg w">지분만 매각</span>':''}${r[12]?'':'<span class="tg w">자리 대략</span>'}</div>`:''}
+ ${r[11]||!r[12]?`<div style="margin-top:10px;display:flex;gap:6px">${r[11]?'<span class="tg w">지분만 매각</span>':''}${r[12]?'':'<span class="tg w">자리 대략</span>'}</div>`:''}${'AVDO'.includes(r[4])&&r[5]&&r[6]/r[5]<.5?'<div style="margin-top:10px;color:#9a4a00;font-weight:700;font-size:16px">싼 집입니다. 떠안을 보증금부터 확인합니다.</div>':''}
  <dl><dt>종류</dt><dd>${E(r[3].replace(/,/g,' · '))}</dd><dt>감정가</dt><dd>${won(r[5])}</dd><dt>최저가</dt><dd class="lo">${won(r[6])}${pc?` <span style="font-size:15px">(${pc}%)</span>`:''}</dd><dt>유찰</dt><dd>${r[7]}회</dd><dt>${r[0]?'입찰 마감':'입찰일'}</dt><dd>${day(r[8])}</dd></dl>
  <div class="near" id="near">가까운 역과 학교를 찾는 중입니다.</div>
  <div class="bts"><button class="b" data-rv>로드뷰</button><button class="b" data-cp="${E(no[0])}">번호 복사</button><a class="b" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(r[1].replace(/[,/]/g,' '))},${r[10]},${r[9]}">길찾기</a><a class="b" target="_blank" rel="noopener" href="${r[0]?'https://www.onbid.co.kr':'https://www.courtauction.go.kr/pgj/index.on'}">${r[0]?'온비드':'법원경매정보'}</a></div>
@@ -221,7 +221,7 @@ function rvx(){$('#rv').style.display='none';$('#rv').innerHTML='';$('#rvx').sty
 /* 누른 종류가 지금 화면에 하나도 없으면 전국으로 넓힌다 */
 function wide(){if(!sel&&!vis&&R.some(pass))korea()}
 /* 전국이 한 화면에 */
-function korea(){foc='';map.setLevel($('#map').clientHeight>940?12:13);map.setCenter(new kakao.maps.LatLng(36.2,127.9))}
+function korea(){foc='';map.setLevel($('#map').clientHeight>940?12:13);map.setCenter(new kakao.maps.LatLng(35.7,127.9))}
 function wire(){
  $('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=+b.dataset.s;if(v===src)return;src=v;ty='';foc='';ui();close_();wide()};
  $('#lm').onclick=$('#ty').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){lm=+b.dataset.l;if(lm&&ty==='E')ty=''}else ty=b.dataset.t;ui();if(foc){const f=foc;if(mine().length)return goR(f);close_();return korea()}if(sel&&!pass(sel))close_();else{if(!sel)tag();draw()}wide()};
@@ -240,7 +240,7 @@ function wire(){
 }
 async function start(){
  D=await fetch('data.json',{cache:'no-cache'}).then(r=>r.json());R=D.r.filter(r=>r[8]>=today);R.forEach(r=>{r[4]=cat_(r[3]);r.sm=small(r)});regions();
- map=new kakao.maps.Map($('#map'),{center:new kakao.maps.LatLng(36.2,127.9),level:$('#map').clientHeight>940?12:13});ps=new kakao.maps.services.Places();gc=new kakao.maps.services.Geocoder();window.MAP=map;
+ map=new kakao.maps.Map($('#map'),{center:new kakao.maps.LatLng(35.7,127.9),level:$('#map').clientHeight>940?12:13});ps=new kakao.maps.services.Places();gc=new kakao.maps.services.Geocoder();window.MAP=map;
  map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.BOTTOMRIGHT);
  ui();wire();msg('');kakao.maps.event.addListener(map,'idle',draw);draw();
  const h=decodeURIComponent(location.hash.slice(1));if(h)hash(h)}
