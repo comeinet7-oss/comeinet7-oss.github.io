@@ -27,6 +27,7 @@ body.t1{--on:var(--pb);--soft:#e1f3ea}
 header{border-bottom:4px solid var(--on)}
 .chips .b small{font-size:14px;font-weight:500;margin-left:4px;opacity:.85}
 .b:not([aria-pressed=true]):hover{background:var(--soft)}
+.lm .b{font-size:15px;padding:7px 12px}
 #home{text-decoration:none;color:var(--on);border:2px solid var(--on);flex:none}
 .tool .b:not([aria-pressed=true]),.bts .b,#rvx{color:var(--on);border-color:var(--on)}
 @media(min-width:761px){.chips{order:3;width:100%}}
@@ -99,8 +100,11 @@ dd.lo{color:#c0301c;font-size:19px}
 'use strict';
 const KEY='1b4a3789d44a0c9e221163e65f833667';
 const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const TY=[['','전체'],['A','아파트'],['V','빌라'],['O','오피스텔'],['S','상가'],['D','단독·다가구'],['L','땅'],['E','기타']],KD=['','압류공매','신탁·기타 공매','국유·공유 재산'];
-let D,map,ps,gc,R=[],ov=[],src=0,ty='',sel=null,cur=null,geo=[],seq=0;
+/* 종류 나누기와 「3천만원 아래」 조건은 분석실1 첫 목록(soonK, drawSoon)과 똑같이 둔다. 거기를 바꾸면 여기도 바꾼다 */
+const cat_=k=>/상가|근린|판매|상업|상용|점포/.test(k)&&!/주택/.test(k)?'S':/오피스텔/.test(k)?'O':/아파트|주상복합/.test(k)?'A':/다세대|빌라|연립|도시형/.test(k)?'V':/단독|다가구|주거용|상가주택/.test(k)?'D':/전$|답$|전답|임야|대지|토지|도로|잡종지|과수원|목장|하천|유지|구거|묘지|부지|용지|주차장|양어장/.test(k)?'L':'E';
+const small=r=>{const n=Math.round((Date.parse(r[8])-Date.parse(today))/864e5),late=new Date().getHours()>=(r[0]?17:12),k=r[3];return n>=0&&n<=7&&!(late&&!n)&&r[6]>0&&r[6]<=3000&&r[5]>0&&!r[16]&&(r[4]==='S'||r[4]==='O'&&!/상가|근린/.test(k)||!/근린|상가|오피스텔|업무|판매|공장|숙박|콘도|시설|사무|기타$/.test(k))};
+const TY=[['','전체'],['A','아파트'],['V','빌라'],['S','상가'],['D','단독·다가구'],['O','오피스텔'],['L','토지'],['E','기타']],KD=['','압류공매','신탁·기타 공매','국유·공유 재산'];
+let D,map,ps,gc,R=[],ov=[],src=0,ty='',lm=1,sel=null,cur=null,geo=[],seq=0;
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return(e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString()+'만':e?'':'0')+'원'};
 const sh=m=>{let e=Math.floor(m/1e4),r=Math.round(m%1e4/1e3);if(e&&r===10){e++;r=0}if(e)return e+'억'+(r?' '+r+'천':'');return m>=1000?Math.round(m/100)/10+'천만':Math.round(m).toLocaleString()+'만'};
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
@@ -109,13 +113,13 @@ const msg=t=>{$('#msg').hidden=!t;$('#msg').style.display=t?'':'none';$('#msg').
 const LL=(r)=>new kakao.maps.LatLng(r[10],r[9]);
 const dist=(a,b,c,d)=>{const k=Math.PI/180,x=(d-b)*k*Math.cos((a+c)/2*k),y=(c-a)*k;return Math.sqrt(x*x+y*y)*6371008};
 const mt=m=>m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km';
-function pass(r){return r[0]===src&&(!ty||r[4]===ty)}
+function pass(r){return r[0]===src&&(!lm||r.sm)&&(ty?r[4]===ty:!lm||r[4]!=='S')}
 function put(html,pos,z,fn,ya=1){const el=document.createElement('div');el.innerHTML=html;const n=el.firstElementChild;if(fn)n.addEventListener('click',e=>{e.stopPropagation();fn()});const o=new kakao.maps.CustomOverlay({position:pos,content:n,yAnchor:ya,zIndex:z,clickable:true});o.setMap(map);return o}
 function draw(){
  ov.forEach(o=>o.setMap(null));ov=[];
  const b=map.getBounds(),s=b.getSouthWest(),n=b.getNorthEast(),lv=map.getLevel(),pj=map.getProjection(),W=innerWidth;
  const L=R.filter(r=>pass(r)&&r[10]>s.getLat()&&r[10]<n.getLat()&&r[9]>s.getLng()&&r[9]<n.getLng());
- const c=$('#cnt');c.hidden=false;const nm=(src?'온비드 공매':'법원 경매')+(ty?' '+TY.find(t=>t[0]===ty)[1]:'');c.textContent=L.length?`${nm} · 이 화면에 ${L.length.toLocaleString()}건`:`이 화면에는 ${nm} 물건이 없습니다`;
+ const c=$('#cnt');c.hidden=false;const nm=(src?'온비드 공매':'법원 경매')+(lm?' 3천만원 아래':'')+(ty?' '+TY.find(t=>t[0]===ty)[1]:'');c.textContent=L.length?`${nm} · 이 화면에 ${L.length.toLocaleString()}건`:`이 화면에는 ${nm} 물건이 없습니다`;
  const G=new Map();for(const r of L){const k=r[9]+','+r[10];(G.get(k)||G.set(k,[]).get(k)).push(r)}
  let P=[...G.values()].map(g=>{const p=pj.containerPointFromCoords(LL(g[0]));return{g,x:p.x,y:p.y,n:g.length,sel:sel&&g.includes(sel)}});
  if(lv>=6){ // 멀리: 가까운 것끼리 묶음
@@ -163,21 +167,21 @@ function find_(q,R){q=q.replace(/\s+/g,'');if(q.length<2)return[];const k=r=>(r[
 function none(q){const c=$('#card');c.style.display='block';c.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>찾지 못했습니다</h2><p class="note" style="font-size:16px">"${E(q)}"은(는) 지도 목록에도, 카카오 주소 찾기에도 없습니다. 번호나 주소를 다시 확인해 주세요. 입찰일이 지난 물건은 지도에서 빠집니다.</p>`}
 function go(q){q=q.trim();if(!q)return;const L=find(q);if(L.length)return show(L);if(/타경|^\d{4}-\d+/.test(q))return none(q);gc.addressSearch(q,(d,st)=>st==='OK'&&d.length?place(q,d[0]):none(q))}
 /* 분석실1에서 넘어올 때: #경매, #공매, #공매/아파트, 그 밖은 번호나 주소 */
-function hash(h){const m=h.match(/^(경매|공매)(?:\/(.+))?$/);if(!m)return go(h);sel=cur=null;clear();$('#card').style.display='none';src=m[1]==='경매'?0:1;const t=TY.find(x=>x[1]===m[2]);ty=t?t[0]:'';ui();korea();draw()}
+function hash(h){const m=h.match(/^(경매|공매)(?:\/([^/]+))?(\/모든 물건)?$/);if(!m)return go(h);sel=cur=null;clear();$('#card').style.display='none';src=m[1]==='경매'?0:1;lm=m[3]?0:1;const t=TY.find(x=>x[1]===(m[2]==='땅'?'토지':m[2]));ty=t?t[0]:'';ui();korea();draw()}
 function show(L){
- src=L[0][0];L=L.filter(r=>r[0]===src);if(ty&&!L.some(r=>r[4]===ty))ty='';ui();
+ src=L[0][0];L=L.filter(r=>r[0]===src);if(L.some(r=>!r.sm))lm=0;if(ty&&!L.some(r=>r[4]===ty))ty='';ui();
  if(L.length===1||L.every(r=>r[9]===L[0][9]&&r[10]===L[0][10])){if(L.length===1)open_(L[0],1);else{map.setLevel(3);map.setCenter(LL(L[0]));list(L);draw()}}
  else{const b=new kakao.maps.LatLngBounds();L.forEach(r=>b.extend(LL(r)));map.setBounds(b);const c=$('#card');sel=null;clear();c.style.display='block';c.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>${L.length}건 찾음</h2>${L.length>60?'<p class="note">앞의 60건만 적었습니다.</p>':''}<div style="margin-top:12px">${L.slice(0,60).map(r=>`<button class="li" data-i="${R.indexOf(r)}"><b>${sh(r[6])}</b>${E(r[2])}<br><span style="color:var(--sub)">${E(r[1])}</span></button>`).join('')}</div>`}}
-function ui(){document.querySelectorAll('#src .b').forEach(b=>{const v=+b.dataset.s;b.setAttribute('aria-pressed',v===src);b.innerHTML=(v?'온비드 공매':'법원 경매')+`<small>${R.filter(r=>r[0]===v).length.toLocaleString()}건</small>`});document.body.className='t'+src;const N={};R.forEach(r=>{if(r[0]===src){N[r[4]]=(N[r[4]]||0)+1;N['']=(N['']||0)+1}});$('#ty').innerHTML=TY.map(t=>`<button class="b" data-t="${t[0]}" aria-pressed="${t[0]===ty}">${t[1]}<small>${(N[t[0]]||0).toLocaleString()}</small></button>`).join('')}
+function ui(){document.querySelectorAll('#src .b').forEach(b=>{const v=+b.dataset.s;b.setAttribute('aria-pressed',v===src);b.innerHTML=(v?'온비드 공매':'법원 경매')+`<small>${R.filter(r=>r[0]===v&&(!lm||r.sm&&r[4]!=='S')).length.toLocaleString()}건</small>`});document.body.className='t'+src;const N={};R.forEach(r=>{if(r[0]===src&&(!lm||r.sm)){N[r[4]]=(N[r[4]]||0)+1;if(!lm||r[4]!=='S')N['']=(N['']||0)+1}});$('#ty').innerHTML=`<span class="seg lm"><button class="b" data-l="1" aria-pressed="${!!lm}">3천만원 아래 · 7일 안</button><button class="b" data-l="0" aria-pressed="${!lm}">모든 물건</button></span>`+TY.filter(t=>!lm||t[0]!=='E').map(t=>`<button class="b" data-t="${t[0]}" aria-pressed="${t[0]===ty}">${t[1]}<small>${(N[t[0]]||0).toLocaleString()}</small></button>`).join('')}
 /* 주소 끝에 지금 탭을 적어 새로 고쳐도 그대로 */
-function tag(){history.replaceState(null,'','#'+encodeURIComponent((src?'공매':'경매')+(ty?'/'+TY.find(t=>t[0]===ty)[1]:'')))}
+function tag(){history.replaceState(null,'','#'+encodeURIComponent((src?'공매':'경매')+'/'+(ty?TY.find(t=>t[0]===ty)[1]:'전체')+(lm?'':'/모든 물건')))}
 function rv(){const p=cur&&LL(cur);if(!p)return;$('#rv').style.display='block';$('#rvx').style.display='block';const v=new kakao.maps.Roadview($('#rv'));new kakao.maps.RoadviewClient().getNearestPanoId(p,80,id=>{if(!id){rvx();msg('이 자리 80m 안에는 로드뷰가 없습니다.');setTimeout(()=>msg(''),2500);return}v.setPanoId(id,p);kakao.maps.event.addListener(v,'init',()=>{const o=new kakao.maps.CustomOverlay({position:p,content:'<div class="p on">이 물건</div>',yAnchor:1});o.setMap(v);const pj=v.getProjection();try{v.setViewpoint(pj.viewpointFromCoords(o.getPosition(),o.getAltitude()))}catch(e){}})})}
 function rvx(){$('#rv').style.display='none';$('#rv').innerHTML='';$('#rvx').style.display='none'}
 /* 전국이 한 화면에 */
 function korea(){map.setLevel($('#map').clientHeight>940?12:13);map.setCenter(new kakao.maps.LatLng(36.2,127.9))}
 function wire(){
  $('#src').onclick=e=>{const b=e.target.closest('.b');if(!b)return;const v=+b.dataset.s;if(v===src)return;src=v;ty='';ui();close_()};
- $('#ty').onclick=e=>{const b=e.target.closest('.b');if(!b)return;ty=b.dataset.t;ui();if(sel&&!pass(sel))close_();else{if(!sel)tag();draw()}};
+ $('#ty').onclick=e=>{const b=e.target.closest('.b');if(!b)return;if(b.dataset.l){lm=+b.dataset.l;if(lm&&ty==='E')ty=''}else ty=b.dataset.t;ui();if(sel&&!pass(sel))close_();else{if(!sel)tag();draw()}};
  $('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){go(e.target.value);e.target.blur()}};
  $('#card').onclick=e=>{const t=e.target;if(t.closest('.x'))return close_();const l=t.closest('.li');if(l)return open_(R[+l.dataset.i],1);if(t.closest('[data-rv]'))return rv();const c=t.closest('[data-cp]');if(c)navigator.clipboard.writeText(c.dataset.cp).then(()=>{c.textContent='복사했습니다';setTimeout(()=>c.textContent='번호 복사',1500)},()=>{c.textContent=c.dataset.cp})};
  $('#rvx').onclick=rvx;
@@ -192,7 +196,7 @@ function wire(){
  addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#rv').style.display==='block')rvx();else if($('#card').style.display==='block')close_()}});
 }
 async function start(){
- D=await fetch('data.json',{cache:'no-cache'}).then(r=>r.json());R=D.r.filter(r=>r[8]>=today);
+ D=await fetch('data.json',{cache:'no-cache'}).then(r=>r.json());R=D.r.filter(r=>r[8]>=today);R.forEach(r=>{r[4]=cat_(r[3]);r.sm=small(r)});
  map=new kakao.maps.Map($('#map'),{center:new kakao.maps.LatLng(36.2,127.9),level:$('#map').clientHeight>940?12:13});ps=new kakao.maps.services.Places();gc=new kakao.maps.services.Geocoder();window.MAP=map;
  map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.BOTTOMRIGHT);
  ui();wire();msg('');kakao.maps.event.addListener(map,'idle',draw);draw();
