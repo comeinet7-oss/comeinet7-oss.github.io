@@ -7,7 +7,8 @@
 <title>경매·공매 지도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-:root{--ink:#141a22;--sub:#566070;--line:#d8dee7;--ct:#1d4ed8;--pb:#0a6b4c;--on:var(--ct);--tab:#0d2a5c;--soft:#e6edfd;--me:#ffd400;--bg:#fff}
+/* 법원 경매 --ct 는 분석실1 「법원 경매」 탭과 같은 남색, 온비드 공매 --pb 는 「온비드 공매」 탭과 같은 녹색이다. 다른 파란색을 쓰지 않는다 */
+:root{--ink:#141a22;--sub:#566070;--line:#d8dee7;--ct:#0d2a5c;--pb:#0a6b4c;--on:var(--ct);--tab:#0d2a5c;--soft:#e7ecf5;--me:#ffd400;--bg:#fff}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#eef1f5}
 button,input{font:inherit;color:inherit}
@@ -205,7 +206,7 @@ function open_(r,go){sel=cur=r;clear();const c=$('#card'),p=LL(r),pc=r[5]?Math.r
  <div class="bts"><button class="b" data-rv>로드뷰</button><button class="b" data-cp="${E(no[0])}">번호 복사</button><a class="b" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(r[1].replace(/[,/]/g,' '))},${r[10]},${r[9]}">길찾기</a><a class="b" target="_blank" rel="noopener" href="${r[0]?'https://www.onbid.co.kr':'https://www.courtauction.go.kr/pgj/index.on'}">${r[0]?'온비드':'법원경매정보'}</a></div>
  <p class="note">${r[0]?'':'색은 법원 비고만 읽은 결과라 표시가 없어도 안전하다는 뜻이 아닙니다. '}권리는 확인하지 않은 공개 정보입니다. 취소·변경될 수 있으니 입찰 전에 원본을 꼭 확인합니다. 거리는 직선거리라 걷는 거리는 더 깁니다.<br>자료: ${r[0]?'공매 '+day(D.g):(q=>'법원 '+day(q[0])+' 조사, '+day(q[1])+' 입찰분까지')((D.n2||[]).includes(r[1].split(' ')[0])?D.c2:[D.c,D.cto])}${r[0]?' 조사':''}</p>`;
  rings(r,p);near(r,p);draw()}
-function rings(r,p){for(const [m,t] of [[500,'500m'],[1000,'1km']]){geo.push(new kakao.maps.Circle({map,center:p,radius:m,strokeWeight:3,strokeColor:m===500?(src?'#0a7a4b':'#1d4ed8'):'#ff8a00',strokeOpacity:.85,strokeStyle:'dash',fillOpacity:0}));geo.push(new kakao.maps.CustomOverlay({map,position:new kakao.maps.LatLng(r[10]+m/110990,r[9]),content:`<div class="rl">${t}</div>`,yAnchor:.5,zIndex:1}))}}
+function rings(r,p){for(const [m,t] of [[500,'500m'],[1000,'1km']]){geo.push(new kakao.maps.Circle({map,center:p,radius:m,strokeWeight:3,strokeColor:m===500?(src?'#0a6b4c':'#0d2a5c'):'#ff8a00',strokeOpacity:.85,strokeStyle:'dash',fillOpacity:0}));geo.push(new kakao.maps.CustomOverlay({map,position:new kakao.maps.LatLng(r[10]+m/110990,r[9]),content:`<div class="rl">${t}</div>`,yAnchor:.5,zIndex:1}))}}
 /* 목록에 없는 주소: 카카오 주소 찾기로 그 자리를 보여 준다 */
 function place(q,d){const y=+d.y,x=+d.x,A=R.filter(r=>r[12]&&dist(y,x,r[10],r[9])<12),B=A.filter(r=>r[0]===src),L=B.length?B:A;if(L.length)return show(L);
  foc='';const r=[2,'',d.address_name||q,'','',0,0,0,'',x,y,0,1],p=LL(r),c=$('#card');sel=null;clear();cur=r;map.setLevel(3);map.setCenter(p);if(map.panBy)innerWidth<=760?map.panBy(0,Math.round(innerHeight*.2)):map.panBy(-180,0);
