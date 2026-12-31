@@ -10,12 +10,23 @@ def gk(k,ad,ct):
     if re.search('근린|상가|판매|업무|상용|상업|사무실|숙박|사옥|모텔|위락',k): return 'S'
     if re.search('임야|^전|^답|대지|잡종지|도로|과수원|용지|토지|하천|목장|유지|구거|주택부지',k): return 'L'
     return 'E'
+# 위험 표시: 새로 받은 법원은 risk.json(비고를 risk.py로 고른 것), 12월 26일 자료는 court7의 표시글자를 바꿔 쓴다. ''=비고 없음, '.'=비고는 있으나 걸리는 말 없음, None=모름
+try: RK=json.load(open(DIR+'risk.json'))
+except OSError: RK=json.load(open('/home/claude/up/raw/risk.json'))
+def flag(r):
+    if r[0] in RK: return RK[r[0]]
+    if not r[14]: return None
+    f=r[13] or '';o=set()
+    if 'i' in f or (re.search('[or]',f) and 'h' not in f): o.add('b')
+    for a,b in (('y','y'),('g','g'),('b','k'),('t','l'),('p','p'),('d','d'),('w','w'),('n','n'),('h','h')):
+        if a in f: o.add(b)
+    return ''.join(c for c in 'bygkljpdwnmth' if c in o)+'.'
 cut=sys.argv[1]; R=[]
 pk=json.load(open(DIR+'pick.json'));DX=set((pk.get('dx') or []))
 for r in it:
     if r[8]>=cut and r[9]: R.append([1,r[0],r[1],r[3],gk(r[3],r[1],0),r[4],r[5],r[6],r[8],round(r[9],5),round(r[10],5),1 if r[7] else 0,r[18],{'압류':1,'신탁·기타':2}.get(r[2],3),r[14] or 0,r[15] or 0]+([1] if r[0] in DX else []))
 for r in v:
-    if r[5]>=cut and r[7]: R.append([0,r[0],r[6],r[1],gk(r[1],r[6],1),round(r[2]),round(r[3]),r[4],r[5],round(r[7],5),round(r[8],5),1 if r[9] else 0,r[11],0,r[10] or 0,0])
+    if r[5]>=cut and r[7]: R.append([0,r[0],r[6],r[1],gk(r[1],r[6],1),round(r[2]),round(r[3]),r[4],r[5],round(r[7],5),round(r[8],5),1 if r[9] else 0,r[11],0,r[10] or 0,0,0,flag(r)])
 import os
 N2=json.load(open(DIR+'ct.json')) if os.path.exists(DIR+'ct.json') else []
 json.dump({'c':C['asof'],'c2':['2026-12-31','2027-01-14'],'n2':N2,'cto':max([r[5] for r in v if r[0].split()[0] not in N2] or ['']),'g':sys.argv[2],'r':R},open('data.json','w'),ensure_ascii=False,separators=(',',':'))
