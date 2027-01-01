@@ -1,6 +1,9 @@
 import json,re,sys
 DIR=sys.argv[3] if len(sys.argv)>3 else './'
-it=json.load(open(DIR+'items.json'));C=json.load(open(DIR+'court7.json'));v=C['v']
+it=json.load(open(DIR+'items.json'))
+# 대표님이 지우신 물건(bo.json의 del)은 분석실처럼 지도에서도 뺀다
+del_=set(json.load(open(DIR+'bo.json')).get('del') or []);it=[r for r in it if r[0][:10] not in del_]
+C=json.load(open(DIR+'court7.json'));v=C['v']
 def gk(k,ad,ct):
     if re.search('아파트|주상복합',k): return 'A'
     if ct and '오피스텔' in k: return 'O' if ('오피스텔' in ad or k=='오피스텔') else 'S'
