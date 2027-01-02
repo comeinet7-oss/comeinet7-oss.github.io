@@ -78,7 +78,7 @@ dt{color:var(--sub);padding:9px 12px 9px 0;border-top:1px solid #e9edf2;white-sp
 dd{margin:0;padding:9px 0;border-top:1px solid #e9edf2;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 dd.lo{color:#c0301c;font-size:19px}
 .near{margin-top:8px;font-size:16px;line-height:1.6}
-.bts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.bts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}
 .bts .b{text-align:center;text-decoration:none;padding:11px 6px}
 .note{margin-top:12px;font-size:14px;line-height:1.55;color:var(--sub)}
 .x{position:absolute;right:10px;top:10px;width:42px;height:42px;border:0;background:#f0f3f7;border-radius:10px;font-size:22px;line-height:1}
@@ -249,7 +249,7 @@ function open_(r,go){sel=cur=r;clear();const c=$('#card'),p=LL(r),pc=r[5]?Math.r
  ${r[12]?'':'<div style="margin-top:10px"><span class="tg w">자리 대략</span></div>'}<div style="margin-top:6px">${tags(r)}</div>${kd(r)==='uk'?'<p class="note" style="font-size:15.5px;margin-top:6px">싼 까닭이 법원 비고에 없습니다. 떠안을 보증금이 있는지 매각물건명세서부터 봅니다.</p>':''}
  ${r[0]?`<p class="note" style="font-size:15.5px;margin-top:6px">${KW[r[13]]}</p>`:''}<dl><dt>종류</dt><dd>${E(r[3].replace(/,/g,' · '))}</dd><dt>감정가</dt><dd>${won(r[5])}</dd><dt>최저가</dt><dd class="lo">${won(r[6])}${pc?` <span style="font-size:15px">(${pc}%)</span>`:''}</dd><dt>유찰</dt><dd>${r[7]}회</dd><dt>${r[0]?'입찰 마감':'입찰일'}</dt><dd>${day(r[8])}</dd></dl>
  ${(n=>n>1?`<button class="b sib" data-sib="${R.indexOf(r)}">이 물건은 여러 개의 물건이 있는 물건입니다. 모두 <b>${n}개</b> 보기</button>`:'')(R.filter(x=>x[0]===r[0]&&gk(x)===gk(r)).length)}<div class="near" id="near">가까운 역과 학교를 찾는 중입니다.</div>
- <div class="bts"><button class="b" data-rv>로드뷰</button><button class="b" data-cp="${E(no[0])}">번호 복사</button><a class="b" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(r[1].replace(/[,/]/g,' '))},${r[10]},${r[9]}">길찾기</a><a class="b" target="_blank" rel="noopener" href="${r[0]?onb(r):'https://www.courtauction.go.kr/pgj/index.on'}">${r[0]?onL(r)?'온비드에서 이 물건 보기':'온비드에서 번호로 찾기':'법원경매정보'}</a></div>
+ <div class="bts"><button class="b" data-rv>로드뷰</button><button class="b" data-cp="${E(no[0])}">번호 복사</button><a class="b" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(r[1].replace(/[,/]/g,' '))},${r[10]},${r[9]}">길찾기</a><a class="b" target="_blank" rel="noopener" href="${r[0]?onb(r):'https://www.courtauction.go.kr/pgj/index.on'}">${r[0]?onL(r)?'온비드 물건 보기':'온비드 번호 찾기':'법원경매정보'}</a></div>
  <p class="note">${r[0]?'':'색은 법원 비고만 읽은 결과라 표시가 없어도 안전하다는 뜻이 아닙니다. '}권리는 확인하지 않은 공개 정보입니다. 취소·변경될 수 있으니 입찰 전에 원본을 꼭 확인합니다. 거리는 직선거리라 걷는 거리는 더 깁니다.<br>자료: ${r[0]?'공매 '+day(D.g):(q=>'법원 '+day(q[0])+' 조사, '+day(q[1])+' 입찰분까지')((D.n2||[]).includes(r[1].split(' ')[0])?D.c2:[D.c,D.cto])}${r[0]?' 조사':''}</p>`;
  near(r,p);draw()}
 /* 물건 둘레의 500m·1km 점선 동그라미는 없앴다 (대표님 2027-01-02 "확대했을때 동그라미 점선도 다 없애줘. 필요 없어") */
