@@ -61,7 +61,7 @@ header{font-family:"Noto Sans KR",system-ui,sans-serif;background:#fff;height:18
 .tk{display:inline-block;border-radius:6px;padding:2px 8px;font-size:14px;font-weight:700;margin:4px 5px 0 0;color:#fff}.tk.r{background:#c0261c}.tk.h{background:#fff;color:#0b7a3e;box-shadow:inset 0 0 0 1.5px #0b7a3e}.tk.u{background:#b45309}.tk.j{background:#fff1c9;color:#6b4a00}.tk.o{background:#eef1f5;color:#566070}
 .it .tks,.li .tks{display:block;grid-column:1/3}.tks:empty{display:none!important}.rf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 2px}.rf.n2{grid-template-columns:1fr 1fr}.rf button{border:1.5px solid #cfd6e0;background:#fff;border-radius:9px;height:52px;padding:0;font-size:14px;font-weight:700;line-height:1.25;color:var(--ink);white-space:nowrap}.rf button b{display:block;font-size:16px}.rf button[aria-pressed=true]{border-color:var(--on);background:var(--on);color:#fff}
 .lg{font-size:14px;line-height:1.6;color:var(--sub);margin:6px 0 4px}.lg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 4px 0 0}.lg span{white-space:nowrap;margin-right:10px}
-.sr[data-one]{right:54px;top:9px;bottom:auto;font-size:28px}#card .bk{margin-right:96px;width:fit-content}#card .no{padding-right:90px!important}.itw{position:relative}.sr{position:absolute;right:0;bottom:8px;width:44px;height:44px;border:0;background:none;font-size:25px;line-height:1;color:#8a94a3}.sr.on,#star i{color:#e09a00}.itw .it{padding-right:46px}.itw .it i{margin-right:-42px}#star i{font-style:normal}
+.sr[data-one]{right:54px;top:9px;bottom:auto;font-size:28px}#card .bk{margin-right:96px;width:fit-content}#card .no{padding-right:90px!important}.itw{position:relative}.sr{position:absolute;right:0;bottom:8px;width:44px;height:44px;border:0;background:none;font-size:25px;line-height:1;color:#8a94a3}.sr.on,#star i{color:#e09a00}.itw .it{padding-right:46px}.itw .it i{margin-right:-42px}#star i{font-style:normal}.sp{width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid #e09a00;color:#e09a00;font-size:17px;line-height:24px;text-align:center;box-sizing:border-box;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.45)}.mef{display:flex;gap:8px;margin:12px 0 8px}.mef input{flex:1;min-width:0;min-height:44px;border:1px solid var(--line,#c9d0d9);border-radius:8px;padding:0 12px;font:inherit;font-size:16px}
 .p.rk:not(.on),.d.rk{background:#c0261c}.p.rk:not(.on):after{border-top-color:#c0261c}.p.uk:not(.on),.d.uk{background:#b45309}.p.uk:not(.on):after{border-top-color:#b45309}.p.hk:not(.on){background:#fff;color:#0b7a3e;border-color:#0b7a3e}.p.hk:not(.on):after{border-top-color:#0b7a3e}.d.hk{background:#fff;border-color:#0b7a3e}
 .bk{display:block;margin:0 52px 12px 0;color:var(--on);border-color:var(--on);text-align:left}
 .more{width:100%;margin-top:10px;color:var(--on);border-color:var(--on)}
@@ -166,11 +166,16 @@ const kd=r=>{const f=r[17];if(r[0])return'';if(/[bygk]/.test(f||''))return'rk';i
 const tags=r=>{let o=[...(r[17]||'')].filter(c=>RT[c]).map(c=>`<span class="tk ${RT[c][0]}">${RT[c][1]}</span>`);if(r[11]&&!/j/.test(r[17]||''))o.push('<span class="tk j">지분</span>');if(kd(r)==='uk')o.unshift('<span class="tk u">많이 떨어진 까닭 모름</span>');else if(r[17]==='')o.push('<span class="tk o">비고 없음</span>');if(r[0]&&'AVDO'.includes(r[4])&&r[5]&&r[6]/r[5]<.5)o.push('<span class="tk o">싼 집: 떠안을 보증금부터 확인</span>');return o.join('')};
 const rok=(r,m)=>m===1?!/[ru]k/.test(kd(r)):m===2?kd(r)==='hk':m===3?ST.has(r[1]):true;
 const sb=r=>`<button class="sr${ST.has(r[1])?' on':''}" data-st="${R.indexOf(r)}" aria-label="관심 물건" aria-pressed="${ST.has(r[1])}">${ST.has(r[1])?'★':'☆'}</button>`;
-function star(r){ST.has(r[1])?ST.delete(r[1]):ST.add(r[1]);try{localStorage.star=JSON.stringify([...ST])}catch(e){}sn()}
+function star(r){ST.has(r[1])?ST.delete(r[1]):ST.add(r[1]);try{localStorage.star=JSON.stringify([...ST])}catch(e){msg('이 브라우저가 저장을 막고 있어 창을 닫으면 별표가 지워집니다.');setTimeout(()=>msg(''),3500)}sn();draw()}
 function sn(){$('#star b').textContent=R.filter(r=>ST.has(r[1])).length}
 /* 별표 단 물건 모두: 지역, 경매·공매, 2억원 조건과 상관없이 한 목록 */
-function stars(keep){const c=$('#card'),L=R.filter(r=>ST.has(r[1])).sort(SO[0][1]),y=c.scrollTop;if(!keep){foc='';sel=cur=null;clear();tag();draw()}c.style.display='block';c.dataset.v='star';
+function stars(keep){const c=$('#card'),L=R.filter(r=>ST.has(r[1])).sort(SO[0][1]),y=c.scrollTop;if(!keep){foc='';sel=cur=null;clear();tag();fitS(L);draw()}c.style.display='block';c.dataset.v='star';
  c.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>★ 관심 물건 ${L.length}건</h2>${L.length?'':'<p class="note" style="font-size:16px">목록이나 물건 설명에서 ☆를 누르면 여기에 모입니다.</p>'}${L.map(r=>`<div class="itw"><button class="it" data-sw="${R.indexOf(r)}"><b>${won(r[6])}</b><i>${r[5]?'감정가의 '+Math.round(r[6]/r[5]*100)+'%':''}</i><span>${E(r[2])}</span><em>${r[0]?'공매':'경매'} · ${dd(r[8])}</em><span class="tks">${tags(r)}</span></button>${sb(r)}</div>`).join('')}<p class="note">별표는 이 컴퓨터(또는 휴대폰)의 이 브라우저에만 남습니다. 입찰일이 지난 물건은 빠집니다.</p>`;c.scrollTop=keep?y:0}
+/* 별표 단 물건은 금액·종류·경매공매 조건과 상관없이 지도에 늘 ★로 보인다. 금액표로 이미 보이는 것은 금액표 앞에 ★가 붙는다(one) */
+const isS=r=>ST.has(r[1]);
+function pins(D){const G=new Map();for(const r of R)if(isS(r)&&!D.has(r)&&r!==sel){const k=r[9]+','+r[10];(G.get(k)||G.set(k,[]).get(k)).push(r)}
+ for(const g of G.values())ov.push(put(`<div class="sp" role="button" title="${E(g[0][2])}" aria-label="관심 물건 ${E(g[0][2])}">★</div>`,LL(g[0]),7,()=>g.length>1?list(g):show(g),.5))}
+function fitS(L){if(!L.length)return;const b=new kakao.maps.LatLngBounds();L.forEach(r=>b.extend(LL(r)));const H=$('#map').clientHeight;mob()?map.setBounds(b,40,60,Math.round(H*.5)+20,60):map.setBounds(b,70,120,70,430);if(map.getLevel()<4)map.setLevel(4)}
 const bk=()=>foc?`<button class="b bk" data-bk>← ${E(label(foc,1))} 목록으로</button>`:'';
 function draw(){
  ov.forEach(o=>o.setMap(null));ov=[];
@@ -184,14 +189,14 @@ function draw(){
   /* 이름표끼리 겹치지 않게 조금씩 민다 */
   for(let z=0;z<(t===2?0:60);z++){let mv=0;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2+2-Math.abs(dx),oy=(a.h+b.h)/2+2-Math.abs(dy);if(ox>0&&oy>0){mv=1;if(ox<oy){const m=(dx<0?-1:1)*ox/2;a.x-=m;b.x+=m}else{const m=(dy<0?-1:1)*oy/2;a.y-=m;b.y+=m}}}if(!mv)break}
   for(const p of P)ov.push(put(`<div class="g" style="transform:translate(${Math.round(p.x-p.X)}px,${Math.round(p.y-p.Y)}px)" role="button" aria-label="${E(label(p.k,1))} ${p.n}건">${E(p.nm)}<b>${p.n.toLocaleString()}<small>건</small></b></div>`,new kakao.maps.LatLng(p.la,p.ln),3,()=>goR(p.k),.5));
-  if(sel&&see(sel[10],sel[9]))one({g:[sel],n:1,sel:1},1);return}
+  if(sel&&see(sel[10],sel[9]))one({g:[sel],n:1,sel:1},1);pins(new Set);return}
  const G=new Map();for(const r of L){const k=r[9]+','+r[10];(G.get(k)||G.set(k,[]).get(k)).push(r)}
  const P=[...G.values()].map(g=>{const p=pj.containerPointFromCoords(LL(g[0]));return{g,x:p.x,y:p.y,n:g.length,sel:sel&&g.includes(sel)}});
- P.sort((a,b)=>(b.sel?1:0)-(a.sel?1:0)||b.n-a.n||a.g[0][6]-b.g[0][6]);const box=[];
- for(const p of P){const w=p.n>1?104:74,q=[p.x-w/2,p.y-42,p.x+w/2,p.y];const hit=!p.sel&&box.some(e=>q[0]<e[2]&&q[2]>e[0]&&q[1]<e[3]&&q[3]>e[1]);if(!hit)box.push(q);one(p,hit?99:1)}
+ const sg=p=>p.g.some(isS)?1:0;P.sort((a,b)=>(b.sel?1:0)-(a.sel?1:0)||sg(b)-sg(a)||b.n-a.n||a.g[0][6]-b.g[0][6]);const box=[];
+ for(const p of P){const w=p.n>1?104:74,q=[p.x-w/2,p.y-42,p.x+w/2,p.y];const hit=!p.sel&&box.some(e=>q[0]<e[2]&&q[2]>e[0]&&q[1]<e[3]&&q[3]>e[1]);if(!hit)box.push(q);one(p,hit&&!sg(p)?99:1)}pins(new Set(L))
 }
 function one(p,lv){const g=p.g,m=Math.min(...g.map(r=>r[6])),kk=kd(g[0]),c='c'+(g.every(r=>r[0])?1:0)+(kk&&g.every(r=>kd(r)===kk)?' '+kk:''),pos=LL(g[0]),f=()=>g.length>1&&!(sel&&p.sel)?list(g):open_(g.length>1?sel:g[0],0);
- ov.push(lv>5&&!p.sel?put(`<div class="d ${c}" role="button" aria-label="${E(g[0][2])}"></div>`,pos,1,f,.5):put(`<div class="p ${c}${p.sel?' on':''}" role="button" title="${E(g[0][2])}">${g.length>1?g.length+'건 ':''}${sh(m)}${g.length>1?'~':''}</div>`,pos,p.sel?9:3,f))}
+ ov.push(lv>5&&!p.sel?put(`<div class="d ${c}" role="button" aria-label="${E(g[0][2])}"></div>`,pos,1,f,.5):put(`<div class="p ${c}${p.sel?' on':''}" role="button" title="${E(g[0][2])}">${g.some(isS)?'★ ':''}${g.length>1?g.length+'건 ':''}${sh(m)}${g.length>1?'~':''}</div>`,pos,p.sel?9:3,f))}
 function list(g){sel=null;clear();const c=$('#card');c.style.display='block';c.scrollTop=0;c.innerHTML=`<button class="x" aria-label="닫기">×</button>${bk()}<h2>한 자리에 ${g.length}건</h2><div style="margin-top:12px">${[...g].sort((a,b)=>a[6]-b[6]).map(r=>`<button class="li" data-i="${R.indexOf(r)}"><b>${sh(r[6])}</b>${E(r[2].replace(/^(\S+\s+){2}/,''))}<br><span style="color:var(--sub)">${E(r[1])}</span><span class="tks">${tags(r)}</span></button>`).join('')}</div>`}
 function clear(){geo.forEach(o=>o.setMap(null));geo=[];seq++}
 function open_(r,go){sel=cur=r;clear();const c=$('#card'),p=LL(r),pc=r[5]?Math.round(r[6]/r[5]*100):0;
@@ -205,13 +210,13 @@ function open_(r,go){sel=cur=r;clear();const c=$('#card'),p=LL(r),pc=r[5]?Math.r
  <div class="near" id="near">가까운 역과 학교를 찾는 중입니다.</div>
  <div class="bts"><button class="b" data-rv>로드뷰</button><button class="b" data-cp="${E(no[0])}">번호 복사</button><a class="b" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(r[1].replace(/[,/]/g,' '))},${r[10]},${r[9]}">길찾기</a><a class="b" target="_blank" rel="noopener" href="${r[0]?'https://www.onbid.co.kr':'https://www.courtauction.go.kr/pgj/index.on'}">${r[0]?'온비드':'법원경매정보'}</a></div>
  <p class="note">${r[0]?'':'색은 법원 비고만 읽은 결과라 표시가 없어도 안전하다는 뜻이 아닙니다. '}권리는 확인하지 않은 공개 정보입니다. 취소·변경될 수 있으니 입찰 전에 원본을 꼭 확인합니다. 거리는 직선거리라 걷는 거리는 더 깁니다.<br>자료: ${r[0]?'공매 '+day(D.g):(q=>'법원 '+day(q[0])+' 조사, '+day(q[1])+' 입찰분까지')((D.n2||[]).includes(r[1].split(' ')[0])?D.c2:[D.c,D.cto])}${r[0]?' 조사':''}</p>`;
- rings(r,p);near(r,p);draw()}
-function rings(r,p){for(const [m,t] of [[500,'500m'],[1000,'1km']]){geo.push(new kakao.maps.Circle({map,center:p,radius:m,strokeWeight:3,strokeColor:m===500?(src?'#0a6b4c':'#0d2a5c'):'#ff8a00',strokeOpacity:.85,strokeStyle:'dash',fillOpacity:0}));geo.push(new kakao.maps.CustomOverlay({map,position:new kakao.maps.LatLng(r[10]+m/110990,r[9]),content:`<div class="rl">${t}</div>`,yAnchor:.5,zIndex:1}))}}
+ near(r,p);draw()}
+/* 물건 둘레의 500m·1km 점선 동그라미는 없앴다 (대표님 2027-01-02 "확대했을때 동그라미 점선도 다 없애줘. 필요 없어") */
 /* 목록에 없는 주소: 카카오 주소 찾기로 그 자리를 보여 준다 */
 function place(q,d){const y=+d.y,x=+d.x,A=R.filter(r=>r[12]&&dist(y,x,r[10],r[9])<12),B=A.filter(r=>r[0]===src),L=B.length?B:A;if(L.length)return show(L);
  foc='';const r=[2,'',d.address_name||q,'','',0,0,0,'',x,y,0,1],p=LL(r),c=$('#card');sel=null;clear();cur=r;map.setLevel(3);map.setCenter(p);if(map.panBy)innerWidth<=760?map.panBy(0,Math.round(innerHeight*.2)):map.panBy(-180,0);
  c.style.display='block';c.scrollTop=0;c.innerHTML=`<button class="x" aria-label="닫기">×</button><div class="no"><span class="tg" style="background:#566070">찾은 자리</span></div><h2>${E(r[2])}</h2><p class="note" style="font-size:16px">이 자리의 물건은 지도 목록에 없습니다. 입찰일이 지났거나 아직 안 들어온 물건일 수 있습니다.</p><div class="near" id="near">가까운 역과 학교를 찾는 중입니다.</div><div class="bts"><button class="b" data-rv>로드뷰</button><a class="b" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(r[2].replace(/[,/]/g,' '))},${y},${x}">길찾기</a></div><p class="note">거리는 직선거리라 걷는 거리는 더 깁니다.</p>`;
- geo.push(new kakao.maps.CustomOverlay({map,position:p,content:'<div class="p on">찾은 자리</div>',yAnchor:1,zIndex:9}));rings(r,p);near(r,p);draw()}
+ geo.push(new kakao.maps.CustomOverlay({map,position:p,content:'<div class="p on">찾은 자리</div>',yAnchor:1,zIndex:9}));near(r,p);draw()}
 function cat(code,p,rad){return new Promise(ok=>ps.categorySearch(code,(d,s)=>ok(s==='OK'?d:s==='ZERO_RESULT'?[]:null),{location:p,radius:rad,sort:kakao.maps.services.SortBy.DISTANCE,size:5}))}
 async function near(r,p){const id=seq,[sw,sc,mt1]=await Promise.all([cat('SW8',p,3000),cat('SC4',p,2000),cat('MT1',p,2000)]);if(id!==seq)return;const o=[],ad=(d,n,c)=>{const m=dist(r[10],r[9],+d.y,+d.x);if(r[12])geo.push(new kakao.maps.CustomOverlay({map,position:new kakao.maps.LatLng(d.y,d.x),content:`<div class="st ${c}">${E(n)} ${mt(m)}</div>`,yAnchor:1.6,zIndex:4}));return`${E(n)} <b>${mt(m)}</b>`};
  const el=$('#near');if(!el)return;
@@ -243,12 +248,26 @@ function rvx(){$('#rv').style.display='none';$('#rv').innerHTML='';$('#rvx').sty
 function wide(){if(!sel&&!vis&&R.some(pass))korea()}
 /* 전국이 한 화면에 */
 function korea(){foc='';map.setLevel($('#map').clientHeight>940?12:13);map.setCenter(new kakao.maps.LatLng(35.7,127.9))}
+/* 내 위치: 컴퓨터에는 GPS가 없어 인터넷 회선으로 어림하므로 몇 km씩 틀린다. 오차를 글자로 보여 주고, 한 번 정해 둔 「내 자리」가 있으면 그곳으로 간다. 내 자리는 이 브라우저에만 남는다 */
+let meO=[],meP=0;const meG=()=>{try{const v=JSON.parse(localStorage.my||'null');return v&&v.y&&v.x?v:null}catch(e){return null}};
+function me(){const v=meG();v?meD(v.y,v.x,0,v.n):meL()}
+function meL(){meP=0;if(!navigator.geolocation)return meC('이 브라우저는 위치를 알려 주지 않습니다.');msg('위치를 찾는 중입니다.');navigator.geolocation.getCurrentPosition(p=>{msg('');meD(p.coords.latitude,p.coords.longitude,p.coords.accuracy||0,'')},e=>{msg('');meC(e.code===1?'위치 허용이 꺼져 있어 찾을 수 없습니다.':'위치를 찾지 못했습니다.')},{enableHighAccuracy:true,timeout:10000,maximumAge:0})}
+function meS(y,x,n){try{localStorage.my=JSON.stringify({y,x,n})}catch(e){}meD(y,x,0,n)}
+function meD(y,x,a,n){meO.forEach(o=>o.setMap(null));meO=[];foc='';sel=cur=null;clear();const l=new kakao.maps.LatLng(y,x),r=a>200;
+ meO.push(new kakao.maps.CustomOverlay({map,position:l,content:`<div class="rl" style="border-color:#d22;color:#b11">${n?'내 자리':r?'대략 여기 · 오차 '+mt(a):'지금 여기'}</div>`,yAnchor:.5,zIndex:8}));
+ map.setLevel(r?Math.min(10,Math.max(5,Math.ceil(Math.log2(a/100))+2)):4);map.setCenter(l);if(map.panBy)mob()?map.panBy(0,Math.round(innerHeight*.2)):map.panBy(-180,0);tag();
+ meC(n?'':r?`이 기기는 위치를 정확히 모릅니다. 오차가 약 ${mt(a)}입니다.`:'',n,a);draw()}
+function meC(w,n,a){const c=$('#card');c.style.display='block';c.scrollTop=0;c.dataset.v='';
+ c.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>${n?'내 자리':'내 위치'}</h2>${n?`<p class="note" style="font-size:16px">${E(n)}</p>`:''}${w?`<p class="note" style="font-size:16px"><b>${w}</b><br>컴퓨터에는 GPS가 없어 인터넷 회선으로 어림합니다. 아래에서 한 번만 정해 두면 다음부터 「내 위치」가 그 자리로 갑니다.</p>`:''}<div class="mef"><input id="meq" placeholder="집이나 일하는 곳 주소" aria-label="내 자리 주소" autocomplete="off"><button class="b" data-me="find">정하기</button></div><div class="bts"><button class="b" data-me="pick">지도에서 눌러 정하기</button>${n?'<button class="b" data-me="gps">지금 위치 다시 찾기</button><button class="b" data-me="del">내 자리 지우기</button>':''}</div><p class="note">내 자리는 이 컴퓨터(또는 휴대폰)의 이 브라우저에만 남습니다.</p>`;
+ $('#meq').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)meF()}}
+function meF(){const q=$('#meq').value.trim(),no=()=>{msg('그 주소를 찾지 못했습니다. 다시 적어 주세요.');setTimeout(()=>msg(''),2500)};if(!q)return;gc.addressSearch(q,(d,t)=>t==='OK'&&d.length?meS(+d[0].y,+d[0].x,d[0].address_name||q):ps.keywordSearch(q,(k,u)=>u==='OK'&&k.length?meS(+k[0].y,+k[0].x,k[0].place_name):no()))}
+function meB(v){if(v==='find')return meF();if(v==='gps')return meL();if(v==='del'){try{localStorage.removeItem('my')}catch(e){}meO.forEach(o=>o.setMap(null));meO=[];return close_()}meP=1;close_();msg('지도에서 내 자리를 눌러 주세요.')}
 function wire(){
  $('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=+b.dataset.s;if(v===src)return;src=v;ty='';foc='';rm=0;ui();close_();wide()};
  $('#ls').onchange=e=>$('#lm [data-l="'+e.target.value+'"]').click();
  $('#lm').onclick=$('#ty').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){lm=+b.dataset.l;keep();if(lm&&ty==='E')ty=''}else ty=b.dataset.t;ui();if(foc){const f=foc;if(!mine().length)rm=0;if(mine().length)return goR(f);close_();return korea()}if(sel&&!pass(sel))close_();else{if(!sel)tag();draw()}wide()};
  $('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){go(e.target.value);e.target.blur()}};
- $('#card').onclick=e=>{const t=e.target;if(t.closest('.x')){const f=foc;close_();if(f)korea();return}const u=t.closest('[data-up]');if(u){if(u.dataset.up)return goR(u.dataset.up);close_();return korea()}if(t.closest('[data-bk]'))return goR(foc);const q=t.closest('[data-rm]');if(q){rm=+q.dataset.rm;mo=40;rlist();tag();return draw()}const z=t.closest('[data-st]');if(z){const r=R[+z.dataset.st];star(r);if($('#card').dataset.v==='star')return stars(1);if(z.dataset.one){z.outerHTML=sb(r).replace('data-st','data-one="1" data-st');return}return rlist(1)}const o=t.closest('[data-so]');if(o){so=+o.dataset.so;mo=40;return rlist()}if(t.closest('[data-mo]')){mo+=60;return rlist(1)}const l=t.closest('.li,.it');if(l&&l.dataset.sw)return show([R[+l.dataset.sw]]);if(l)return open_(R[+l.dataset.i],1);if(t.closest('[data-rv]'))return rv();const c=t.closest('[data-cp]');if(c)navigator.clipboard.writeText(c.dataset.cp).then(()=>{c.textContent='복사했습니다';setTimeout(()=>c.textContent='번호 복사',1500)},()=>{c.textContent=c.dataset.cp})};
+ $('#card').onclick=e=>{const t=e.target,mb=t.closest('[data-me]');if(mb)return meB(mb.dataset.me);if(t.closest('.x')){const f=foc;close_();if(f)korea();return}const u=t.closest('[data-up]');if(u){if(u.dataset.up)return goR(u.dataset.up);close_();return korea()}if(t.closest('[data-bk]'))return goR(foc);const q=t.closest('[data-rm]');if(q){rm=+q.dataset.rm;mo=40;rlist();tag();return draw()}const z=t.closest('[data-st]');if(z){const r=R[+z.dataset.st];star(r);if($('#card').dataset.v==='star')return stars(1);if(z.dataset.one){z.outerHTML=sb(r).replace('data-st','data-one="1" data-st');return}return rlist(1)}const o=t.closest('[data-so]');if(o){so=+o.dataset.so;mo=40;return rlist()}if(t.closest('[data-mo]')){mo+=60;return rlist(1)}const l=t.closest('.li,.it');if(l&&l.dataset.sw)return show([R[+l.dataset.sw]]);if(l)return open_(R[+l.dataset.i],1);if(t.closest('[data-rv]'))return rv();const c=t.closest('[data-cp]');if(c)navigator.clipboard.writeText(c.dataset.cp).then(()=>{c.textContent='복사했습니다';setTimeout(()=>c.textContent='번호 복사',1500)},()=>{c.textContent=c.dataset.cp})};
  $('#rvx').onclick=rvx;
  /* 분석실에서 새 창으로 열었으면 이 창만 닫고, 아니면 분석실을 연다 */
  $('#home').onclick=e=>{e.preventDefault();const u=e.currentTarget.href;window.close();setTimeout(()=>{location.href=u},250)};
@@ -257,7 +276,7 @@ function wire(){
  tg($('#lot'),v=>map[v?'addOverlayMapTypeId':'removeOverlayMapTypeId'](kakao.maps.MapTypeId.USE_DISTRICT));
  $('#star').onclick=()=>{rm=0;stars()};
  $('#all').onclick=()=>{close_();korea()};
- $('#me').onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{const l=new kakao.maps.LatLng(p.coords.latitude,p.coords.longitude);map.setLevel(4);map.setCenter(l);new kakao.maps.CustomOverlay({map,position:l,content:'<div class="rl" style="border-color:#d22;color:#b11">지금 여기</div>',yAnchor:.5,zIndex:8})},()=>{msg('위치를 허용하지 않아 찾을 수 없습니다.');setTimeout(()=>msg(''),2500)}):0;
+ $('#me').onclick=me;kakao.maps.event.addListener(map,'click',e=>{if(!meP)return;meP=0;msg('');const l=e.latLng;meS(l.getLat(),l.getLng(),'지도에서 정한 자리')});
  addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&(!sel||sel[1]!==h))hash(h)});
  addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#rv').style.display==='block')rvx();else if($('#card').style.display==='block')close_()}});
 }
