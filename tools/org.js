@@ -1,0 +1,6 @@
+/* 공매의 파는 곳(공고기관) 이름 받기. 온비드 「조건검색」 화면에서 javascript_tool로 한 번 실행한다. 로그인하지 않는다.
+   쪽마다 3초 쉬고 32쪽까지만. 차단이나 사람 확인이 나오면 멈춘다. 끝나면 OG = {물건번호:[기관 이름, 공고 번호]} 를 파일로 옮기고 tools/org.py를 돌린다.
+   긴 결과는 EX 뒤에 글자를 9만 자 붙여 돌려받으면 작업 폴더 밖 파일로 저장된다. */
+window.OG={};window.PG=0;window.er="";const day=n=>new Date(Date.now()+9*36e5+n*864e5).toISOString().slice(0,10);
+window.job=(async()=>{try{let tot=1e9;for(let i=1;(i-1)*100<tot&&i<=32;i++){const p=new URLSearchParams(new FormData(document.querySelector("#srchCltrFrm")));p.delete("srchPrptType");for(const t of ["0005","0003","0013","0011","0006","0008","0004"])p.append("srchPrptType",t);p.set("pageIndex",i);p.set("pageUnit",100);p.set("srchBidPerdEndDt",day(18));
+ const r=await fetch("/op/cltrpbancinf/cltr/cltrcdtnsrch/CltrCdtnSrchController/srchCltrCdtn.do",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded; charset=UTF-8","X-Requested-With":"XMLHttpRequest"},body:p});if(!r.ok)throw Error(r.status);const j=await r.json();tot=j.totalCount;for(const o of j.cltrInfVOList)OG[o.scrnIndctCltrMngNo]=[o.regOrgNm.trim(),+o.onbidPbancNo];PG=i;await new Promise(r=>setTimeout(r,3000))}window.EX=JSON.stringify(OG)}catch(e){er=String(e)}})();

@@ -5,3 +5,4 @@ https://comeinet7-oss.github.io
 - 물건 자료 바꾸기: 분석실1의 `jb/items.json`(공매), `jb/court7.json`(법원)을 받아 한 폴더에 놓고 `python3 tools/build.py 오늘날짜 공매자료받은날` → 나온 `data.json`을 올린다. 예: `python3 tools/build.py 2027-01-08 2027-01-08`
 - 카카오 앱 「경매공매지도」의 JavaScript 키에 이 주소가 등록되어 있어야 지도가 열린다.
 - 주소 뒤에 붙이는 말: `#경매`, `#공매`, `#공매/아파트`, `#사건번호`, `#주소`
+- 파는 곳 이름(신탁공매 구분): `org.json`. 공매 자료를 바꾼 날은 온비드 조건검색 화면에서 `tools/org.js`를 한 번 돌려 받은 것을 `python3 tools/org.py og.json`으로 더한다. 여기 없는 물건은 지도에서 「그 밖의 공매 · 파는 곳 확인 전」으로 나온다.
