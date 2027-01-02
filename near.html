@@ -8,7 +8,7 @@
 <title>다음지도로 동네 보기</title>
 <!-- 분석실1 「개발정보」「보상」에서 넘어오는 화면. 구역과 공사는 주소의 # 뒤에 접혀서 온다(분석실 jb/dm.js). 국토부 구역 경계는 공개 배포하면 안 되는 자료라 이 저장소에는 파일로 두지 않는다. 경매·공매 물건은 data.json(공개 자료)을 같이 쓴다 -->
 <style>
-:root{--ink:#141a22;--sub:#566070;--line:#d8dee7;--nv:#3a4048;--ct:#0d2a5c;--pb:#0a6b4c}
+:root{--ink:#141a22;--sub:#566070;--line:#d8dee7;--nv:#3a4048;--ct:#1a4a9c;--pb:#0a6b4c;--tr:#6b2fb5;--et:#8a4b08}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#eef1f5;font-size:16px;line-height:1.45}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
@@ -46,7 +46,7 @@ h2{font-size:21px;line-height:1.3;margin-bottom:4px}h3{font-size:17px;margin:20p
 </head>
 <body>
 <div id="app">
-<header><b id="ti">다음지도로 동네 보기</b><input id="q" type="search" placeholder="주소나 역, 동네 찾기" aria-label="주소나 장소 찾기" autocomplete="off"><a id="home" href="https://claude.ai/artifact/FBS3MQM7bBTjgxgcQYbabz">← 분석실로</a></header>
+<header><b id="ti">다음지도 항공사진</b><input id="q" type="search" placeholder="주소나 역, 동네 찾기" aria-label="주소나 장소 찾기" autocomplete="off"><a id="home" href="https://claude.ai/artifact/FBS3MQM7bBTjgxgcQYbabz">← 분석실로</a></header>
 <aside id="side"></aside>
 <div id="wrap"><div id="map"></div>
 <div class="tool"><button class="b" id="sky" aria-pressed="false">항공사진</button><button class="b" id="lot" aria-pressed="false">땅 경계</button><button class="b" id="rvb" aria-pressed="false">로드뷰</button><button class="b" id="t0" aria-pressed="true">구역</button><button class="b" id="t1" aria-pressed="true">경매·공매</button><button class="b" id="back">처음 자리</button></div>
@@ -57,7 +57,7 @@ h2{font-size:21px;line-height:1.3;margin-bottom:4px}h3{font-size:17px;margin:20p
 'use strict';
 const KEY='1b4a3789d44a0c9e221163e65f833667',$=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* 색은 분석실 개발정보·보상 지도와 같다. 바꾸면 양쪽을 같이 바꾼다 */
-const PH=[['사업계획','#e00012'],['사업시작','#b85c00'],['사업진행','#1d5fc4'],['관리처분·이주·착공','#3a4048'],['단계 모름','#87919b']],KD=[['도로','#7a2fc2'],['철도','#6b4a3a'],['하천','#00766c'],['산업단지','#b34700'],['택지·도시개발','#c2185b'],['공원·녹지','#4b7f1f'],['주차장','#1f5fae'],['학교·공공시설','#6b7680']];
+const PH=[['사업계획','#e00012'],['사업시작','#b85c00'],['사업진행','#008fa8'],['관리처분·이주·착공','#3a4048'],['단계 모름','#87919b']],KD=[['도로','#e07b00'],['철도','#6b4a3a'],['하천','#00a3b8'],['산업단지','#7a1f2b'],['택지·도시개발','#c2185b'],['공원·녹지','#a9a000'],['주차장','#ff7fa8'],['학교·공공시설','#6b7680']];
 let P,map,ps,gc,ov=[],shp=[],R=[],sel=-1,home,on=[1,1],ty='H',mo=30,rvOn=0;
 const dev=()=>P.m==='dev',col=z=>dev()?PH[z.k][1]:KD[z.k][1];
 const msg=(t,ms)=>{$('#msg').textContent=t||'';if(ms)setTimeout(()=>$('#msg').textContent='',ms)};
@@ -71,7 +71,7 @@ const dec=s=>s?s.split('!').map(t=>{let i=0,x=0,y=0;const o=[],n=()=>{let r=0,f=
 const inR=(r,x,y)=>{let c=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[p,q]=r[j];if(b>y!==q>y&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c};
 /* 구역 경계까지 거리(안이면 0). 경계가 없으면 가운데 점까지 */
 const far=(z,x,y)=>{if(!z.R.length)return km(x,y,z.x,z.y);let c=0;for(const r of z.R)if(inR(r,x,y))c=!c;if(c)return 0;const kx=111.32*Math.cos(y*Math.PI/180),ky=110.95;let m=1e9;for(const r of z.R)for(let i=0,j=r.length-1;i<r.length;j=i++){const ax=(r[j][0]-x)*kx,ay=(r[j][1]-y)*ky,ux=(r[i][0]-r[j][0])*kx,uy=(r[i][1]-r[j][1])*ky,t=Math.max(0,Math.min(1,-(ax*ux+ay*uy)/(ux*ux+uy*uy||1)));m=Math.min(m,Math.hypot(ax+ux*t,ay+uy*t))}return m};
-const TY={H:['집',r=>'AVDO'.includes(r[4])],L:['땅',r=>r[4]==='L'],X:['모두',()=>1]},C=r=>r[0]?'var(--pb)':'var(--ct)';
+const TY={H:['집',r=>'AVDO'.includes(r[4])],L:['땅',r=>r[4]==='L'],X:['모두',()=>1]},/* 물건 색은 분석실과 같다: 압류 녹색, 신탁 보라, 그 밖 갈색, 법원경매 파랑 */C=r=>!r[0]?'var(--ct)':r[13]===1?'var(--pb)':r[13]===2?'var(--tr)':'var(--et)',KN=r=>!r[0]?'경매':r[13]===1?'압류공매':r[13]===2?'신탁공매':'그 밖의 공매';
 const put=(h,x,y,z,f,ya=.5)=>{const d=document.createElement('div');d.innerHTML=h;const n=d.firstElementChild;n.setAttribute('role','button');n.onclick=e=>{e.stopPropagation();f&&f()};const o=new kakao.maps.CustomOverlay({map,position:LL(x,y),content:n,yAnchor:ya,zIndex:z,clickable:true});ov.push(o);return o};
 /* 구역 바탕은 한 번만 그리고, 이름표와 물건은 움직일 때마다 다시 그린다 */
 function shapes(){shp.forEach(o=>o.setMap(null));shp=[];if(!on[0])return;P.Z.forEach((z,i)=>{if(!z.R.length)return;const s=i===sel,o=new kakao.maps.Polygon({map,path:z.R.map(r=>r.map(p=>LL(p[0],p[1]))),strokeWeight:s?5:2.5,strokeColor:dev()?col(z):'#d35400',strokeOpacity:1,fillColor:dev()?col(z):'#ffab5c',fillOpacity:s?.34:.2,zIndex:s?3:1});kakao.maps.event.addListener(o,'click',e=>{if(rvOn)return road(e.latLng);pick(i)});shp.push(o)})}
@@ -83,7 +83,7 @@ function draw(){ov.forEach(o=>o.setMap(null));ov=[];const B=map.getBounds(),a=B.
   for(const g of [...G.values()].sort((p,q)=>p[0][6]-q[0][6])){const r=g[0],m=Math.min(...g.map(x=>x[6])),t=(g.length>1?g.length+'개 ':'')+sh(m);if(lv<=5&&fit(r[9],r[10],t.length*11+20,32,1))put(`<div class="p" style="--c:${C(r)}" title="${E(r[2])}">${t}</div>`,r[9],r[10],4,()=>items(g),1);else put(`<div class="d" style="--c:${C(r)}" title="${E(r[2])}"></div>`,r[9],r[10],1,()=>items(g))}}
  const c=map.getCenter();$('#far').hidden=km(c.getLng(),c.getLat(),P.c[0],P.c[1])<=P.r+.3}
 const zr=i=>{const z=P.Z[i];return `<button class="row" data-z="${i}"><i class="${z.R.length&&dev()?'':'o'}" style="--c:${col(z)}"></i><span><b>${E(z.n)}</b><small>${E(z.t)}${dev()?z.h?` · 새로 짓는 집 ${z.h.toLocaleString()}세대`:'':`${z.s?` · ${+z.s.slice(0,4)}년까지`:''}${z.h?` · 개인 땅 ${z.h}필지`:z.u?' · 개인 땅 확인 전':''}`}</small></span><em style="color:${col(z)}">${dev()?E(z.s):mt(z.d)}</em></button>`};
-const ir=(r,d)=>`<button class="row" data-i="${R.indexOf(r)}"><i class="o" style="--c:${C(r)}"></i><span><b>${E(r[2].split(' ').slice(1).join(' '))}</b><small>${r[0]?'공매':'경매'} · ${E(r[3].split(',')[0])}${r[11]?' 지분':''} · ${dd(r[8])}${d!=null?` · ${mt(d)}${d<.01?'':' 거리'}`:''}</small></span><em>${sh(r[6])}원</em></button>`;
+const ir=(r,d)=>`<button class="row" data-i="${R.indexOf(r)}"><i class="o" style="--c:${C(r)}"></i><span><b>${E(r[2].split(' ').slice(1).join(' '))}</b><small>${KN(r)} · ${E(r[3].split(',')[0])}${r[11]?' 지분':''} · ${dd(r[8])}${d!=null?` · ${mt(d)}${d<.01?'':' 거리'}`:''}</small></span><em>${sh(r[6])}원</em></button>`;
 function list(){sel=-1;const A=[...P.Z.keys()].sort((i,j)=>P.Z[i].d-P.Z[j].d),f=s=>A.filter(i=>P.Z[i].s===s),m=f('관리처분·이주'),n=f('사업시행인가');
  const S=(t,d,L,k=12)=>L.length?`<h3>${t} ${L.length}곳</h3><p class="sub">${d}</p>${L.slice(0,k).map(zr).join('')}${L.length>k?`<details><summary class="more">나머지 ${L.length-k}곳 보기</summary>${L.slice(k).map(zr).join('')}</details>`:''}`:'';
  $('#side').innerHTML=dev()?`<h2>${E(P.s?P.s.n:'이 동네')} 둘레</h2><p class="sub">둘레 ${P.r}km 안의 구역 ${A.length}곳입니다. 구역을 누르면 그 옆 경매·공매가 가까운 차례로 나옵니다.</p>
@@ -94,22 +94,22 @@ function pick(i,go=1){if(i!==sel)mo=30;sel=i;const z=P.Z[i];if(go){const b=new k
  $('#side').innerHTML=`<button class="bk" data-back>← 둘레 목록</button><h2>${E(z.n)}</h2><p style="--c:${col(z)}"><span class="st">${dev()?E(z.s):E(z.t)}</span></p><dl class="kv">${dev()?`<dt>종류</dt><dd>${E(z.t)}</dd><dt>새로 짓는 집</dt><dd>${z.h?z.h.toLocaleString()+'세대':'자료 없음'}</dd>`:`<dt>끝나는 때</dt><dd>${z.s?E(z.s.replace('-','년 ')+'월'):'고시에 없음'}</dd><dt>개인 땅</dt><dd>${z.h?z.h+'필지':z.u?'확인 전':'자료 없음'}</dd>`}</dl>
  ${dev()&&z.s==='관리처분·이주'?'<p class="sub">이 구역 사람들이 둘레로 옮겨 갈 수 있습니다. 실제 이주 시작일은 조합에 물어봅니다.</p>':''}
  <h3>둘레 ${N}km 안 경매·공매 ${L.length}건</h3><div class="seg">${Object.keys(TY).map(k=>`<button data-ty="${k}" aria-pressed="${k===ty}">${TY[k][0]} ${A.filter(q=>TY[k][1](q[0])).length}</button>`).join('')}</div>${L.slice(0,mo).map(q=>ir(q[0],q[1])).join('')||'<p class="sub">지금은 없습니다.</p>'}${L.length>mo?`<button class="more" data-mo>더 보기 (${L.length-mo}건)</button>`:''}<p class="sub" style="margin-top:12px">거리는 ${z.R.length?(dev()?'구역 경계':'들어가는 땅'):'가운데 점'}에서 잰 직선거리입니다. 구역 안 물건의 조합원 자격과 보상 여부는 분석실에서 따로 봅니다.</p>`;$('#side').scrollTop=0;shapes();draw()}
-function items(g){const r=g[0],near=P.Z.map((z,i)=>[i,far(z,r[9],r[10])]).sort((a,b)=>a[1]-b[1]).slice(0,5);if(sel>=0){sel=-1;shapes()}$('#side').innerHTML=`<button class="bk" data-back>← 둘레 목록</button><h2>${g.length>1?'이 물건은 여러개의 물건이 있는 물건입니다':E(r[2])}</h2>${g.length>1?`<p class="sub">같은 자리에 ${g.length}개입니다.</p>`:''}${g.map(r=>`<dl class="kv" style="border-top:1px solid var(--line);padding-top:8px"><dt>번호</dt><dd>${r[0]?'공매':'경매'} ${E(r[1])}</dd>${g.length>1?`<dt>주소</dt><dd>${E(r[2])}</dd>`:''}<dt>종류</dt><dd>${E(r[3].replace(/,/g,' · '))}</dd><dt>감정가</dt><dd>${sh(r[5])}원</dd><dt>최저가</dt><dd>${sh(r[6])}원${r[5]?` (${Math.round(r[6]/r[5]*100)}%)`:''}</dd><dt>유찰</dt><dd>${r[7]}회</dd><dt>입찰</dt><dd>${dd(r[8])}</dd></dl>`).join('')}<button class="more" data-rv="${r[9]},${r[10]}">이 자리 로드뷰</button>${r[12]?'':'<p class="sub">자리가 대략입니다.</p>'}<h3>가까운 ${dev()?'구역':'공사'}</h3>${near.map(q=>{P.Z[q[0]].q=q[1];return zr(q[0]).replace(/<\/small>/,` · ${mt(q[1])}${q[1]<.01?'에 있음':' 거리'}</small>`)}).join('')||'<p class="sub">이 범위에는 없습니다.</p>'}<p class="sub" style="margin-top:12px">권리는 확인하지 않은 공개 정보입니다. 공매 ${E(D.g)}, 법원 ${E(D.c)} 조사 자료를 씁니다.</p>`;$('#side').scrollTop=0}
+function items(g){const r=g[0],near=P.Z.map((z,i)=>[i,far(z,r[9],r[10])]).sort((a,b)=>a[1]-b[1]).slice(0,5);if(sel>=0){sel=-1;shapes()}$('#side').innerHTML=`<button class="bk" data-back>← 둘레 목록</button><h2>${g.length>1?'이 물건은 여러개의 물건이 있는 물건입니다':E(r[2])}</h2>${g.length>1?`<p class="sub">같은 자리에 ${g.length}개입니다.</p>`:''}${g.map(r=>`<dl class="kv" style="border-top:1px solid var(--line);padding-top:8px"><dt>번호</dt><dd>${KN(r)} ${E(r[1])}</dd>${g.length>1?`<dt>주소</dt><dd>${E(r[2])}</dd>`:''}<dt>종류</dt><dd>${E(r[3].replace(/,/g,' · '))}</dd><dt>감정가</dt><dd>${sh(r[5])}원</dd><dt>최저가</dt><dd>${sh(r[6])}원${r[5]?` (${Math.round(r[6]/r[5]*100)}%)`:''}</dd><dt>유찰</dt><dd>${r[7]}회</dd><dt>입찰</dt><dd>${dd(r[8])}</dd></dl>`).join('')}<button class="more" data-rv="${r[9]},${r[10]}">이 자리 로드뷰</button>${r[12]?'':'<p class="sub">자리가 대략입니다.</p>'}<h3>가까운 ${dev()?'구역':'공사'}</h3>${near.map(q=>{P.Z[q[0]].q=q[1];return zr(q[0]).replace(/<\/small>/,` · ${mt(q[1])}${q[1]<.01?'에 있음':' 거리'}</small>`)}).join('')||'<p class="sub">이 범위에는 없습니다.</p>'}<p class="sub" style="margin-top:12px">권리는 확인하지 않은 공개 정보입니다. 공매 ${E(D.g)}, 법원 ${E(D.c)} 조사 자료를 씁니다.</p>`;$('#side').scrollTop=0}
 function road(p){new kakao.maps.RoadviewClient().getNearestPanoId(p,80,id=>{if(!id)return msg('이 자리 80m 안에는 로드뷰가 없습니다.',2200);$('#rv').style.display=$('#rvx').style.display='block';new kakao.maps.Roadview($('#rv')).setPanoId(id,p)})}
 const rvOff=()=>{$('#rv').style.display=$('#rvx').style.display='none';$('#rv').innerHTML=''};
 /* 카카오 축척: 1단계가 한 칸 0.5m쯤이고 한 단계마다 두 배 */
 const lvl=w=>Math.max(2,Math.min(8,Math.round(Math.log2(w*1000/Math.max(300,$('#map').clientWidth)/.5))+1));
 function first(){map.setLevel(home);map.setCenter(LL(P.c[0],P.c[1]))}
 let D;
-async function start(){const h=location.hash.slice(1);if(!h){$('#side').innerHTML='<h2>분석실에서 열어 주세요</h2><p class="sub">분석실 「개발정보」나 「보상」 지도에서 동네를 확대하고 노란 「다음지도로 동네 보기」 단추를 누르면, 그 동네의 구역이 여기에 그려집니다.</p>';P={m:'dev',c:[126.978,37.5665],w:6,r:1e3,s:null,L:[]}}
+async function start(){const h=location.hash.slice(1);if(!h){$('#side').innerHTML='<h2>분석실에서 열어 주세요</h2><p class="sub">분석실 「개발정보」나 「보상」 지도에서 확대한 뒤 오른쪽 위 「항공사진」을 누르면, 그 자리가 여기에 열립니다.</p>';P={m:'dev',c:[126.978,37.5665],w:6,r:1e3,s:null,L:[]}}
  else try{P=await unpack(h)}catch(e){console.error(e);return msg('주소가 잘려서 구역을 읽지 못했습니다. 분석실에서 다시 눌러 주세요.')}
  P.Z=P.L.map(v=>({n:v[0],t:v[1],k:v[2],s:v[3],h:v[4],x:v[5],y:v[6],R:dec(v[7]),u:v[8],d:km(v[5],v[6],P.c[0],P.c[1])}));
- D=await fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({r:[]}));R=D.r.filter(r=>r[8]>=today&&r[9]);
- document.title=(dev()?'개발정보':'보상')+' 다음지도';$('#ti').textContent=(dev()?'개발정보':'보상')+' · 다음지도로 동네 보기';if(!dev()){ty='L';$('#t0').textContent='공사'}
- const U=[...new Set(P.Z.map(z=>z.k))].sort();$('#leg').innerHTML=U.map(k=>`<span><i class="${dev()?'':'o'}" style="--c:${(dev()?PH:KD)[k][1]}"></i>${(dev()?PH:KD)[k][0]}</span>`).join('')+`<span><i class="o" style="--c:var(--ct)"></i>경매</span><span><i class="o" style="--c:var(--pb)"></i>공매</span>`;
- home=Math.max(lvl(P.w),6);map=new kakao.maps.Map($('#map'),{center:LL(P.c[0],P.c[1]),level:home});window.MAP=map;ps=new kakao.maps.services.Places();gc=new kakao.maps.services.Geocoder();map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
+ let OG;[D,OG]=await Promise.all([fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({r:[]})),fetch('org.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null)]);/* index.html 과 같은 셈 */D.r.forEach(r=>{if(!r[0]||r[13]===1)return;const o=OG&&OG.o[r[1]],g=o&&OG.og[o[0]];if(g){if(r[13]!==3)r[13]=g[1]}else if(r[13]===2)r[13]=4});R=D.r.filter(r=>r[8]>=today&&r[9]);
+ document.title=(dev()?'개발정보':'보상')+' 다음지도';$('#ti').textContent=(dev()?'개발정보':'보상')+' · 다음지도 항공사진';if(!dev()){ty='L';$('#t0').textContent='공사'}
+ const U=[...new Set(P.Z.map(z=>z.k))].sort();$('#leg').innerHTML=U.map(k=>`<span><i class="${dev()?'':'o'}" style="--c:${(dev()?PH:KD)[k][1]}"></i>${(dev()?PH:KD)[k][0]}</span>`).join('')+`<span><i class="o" style="--c:var(--ct)"></i>경매</span><span><i class="o" style="--c:var(--pb)"></i>압류공매</span><span><i class="o" style="--c:var(--tr)"></i>신탁공매</span><span><i class="o" style="--c:var(--et)"></i>그 밖</span>`;
+ home=P.a?lvl(P.w):Math.max(lvl(P.w),6);map=new kakao.maps.Map($('#map'),{center:LL(P.c[0],P.c[1]),level:home});window.MAP=map;ps=new kakao.maps.services.Places();gc=new kakao.maps.services.Geocoder();map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
  kakao.maps.event.addListener(map,'idle',draw);kakao.maps.event.addListener(map,'click',e=>{if(rvOn)road(e.latLng)});
- if(h)list();shapes();msg('');const i=P.s&&P.s.z?P.Z.findIndex(z=>z.d<.02&&z.n===P.s.n):-1;if(i>=0)pick(i,0);else draw();
+ if(P.a)$('#sky').click();if(h)list();shapes();msg('');const i=P.s&&P.s.z?P.Z.findIndex(z=>z.d<.02&&z.n===P.s.n):-1;if(i>=0)pick(i,0);else draw();
  const g=P.s&&P.s.i&&R.filter(r=>P.s.i===(r[0]?r[1]:'C'+r[1]+'|'+r[2]));if(g&&g.length)items(g)}
 $('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('back'in d){list();shapes();draw()}else if(d.z)pick(+d.z);else if(d.ty){ty=d.ty;mo=30;pick(sel,0)}else if('mo'in d){mo+=50;const y=$('#side').scrollTop;pick(sel,0);$('#side').scrollTop=y}else if(d.i){const r=R[+d.i];map.setLevel(3);map.setCenter(LL(r[9],r[10]));items(R.filter(x=>x[9]===r[9]&&x[10]===r[10]))}else if(d.rv){const[x,y]=d.rv.split(',');road(LL(+x,+y))}};
 const tg=(q,f)=>$(q).onclick=()=>{const b=$(q),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);f(v)};

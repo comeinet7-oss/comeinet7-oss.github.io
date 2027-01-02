@@ -7,8 +7,8 @@
 <title>경매·공매 지도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* 법원 경매 --ct 는 분석실1 「법원 경매」 탭과 같은 남색, 온비드 공매 --pb 는 「온비드 공매」 탭과 같은 녹색이다. 다른 파란색을 쓰지 않는다 */
-:root{--ink:#141a22;--sub:#566070;--line:#d8dee7;--ct:#0d2a5c;--pb:#0a6b4c;--on:var(--ct);--tab:#0d2a5c;--soft:#e7ecf5;--me:#ffd400;--bg:#fff}
+/* 법원 경매 --ct 는 분석실1 「법원 경매」 목록과 같은 파랑(#1a4a9c), 온비드 공매 --pb 는 「온비드 공매」 탭과 같은 녹색이다. 다른 파란색을 쓰지 않는다 */
+:root{--ink:#141a22;--sub:#566070;--line:#d8dee7;--ct:#1a4a9c;--pb:#0a6b4c;--on:var(--ct);--tab:#0d2a5c;--soft:#e7ecf5;--me:#ffd400;--bg:#fff}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#eef1f5}
 button,input{font:inherit;color:inherit}
@@ -94,7 +94,7 @@ dd.lo{color:#c0301c;font-size:19px}
  #cnt{top:auto;bottom:30px;font-size:14px}.b{padding:8px 11px}
 }
 /* 공매 종류 색: 압류 녹색, 신탁 보라, 그 밖 갈색. 고르면 위쪽 단추까지 그 색으로 바뀐다 */
-.k0{--k:#0d2a5c;--kl:#e7ecf5}.k1{--k:#0a6b4c;--kl:#e6f5ee}.k2{--k:#6b2fb5;--kl:#f3ebfd}.k4{--k:#8a4b08;--kl:#fdf1e2}
+.k0{--k:#1a4a9c;--kl:#e7ecf5}.k1{--k:#0a6b4c;--kl:#e6f5ee}.k2{--k:#6b2fb5;--kl:#f3ebfd}.k4{--k:#8a4b08;--kl:#fdf1e2}
 body.k2{--on:#6b2fb5;--tab:#6b2fb5;--soft:#f0e7fb}body.k4{--on:#8a4b08;--tab:#8a4b08;--soft:#fdf1e2}
 body.k2 #src .c1,body.k4 #src .c1{color:#fff;border-color:var(--tab)}
 /* 공매 종류 단추는 토지 탭 바로 옆(대표님 2027-01-02). 휴대폰은 자리가 없어 지도 맨 위에 둔다(pkAt) */
