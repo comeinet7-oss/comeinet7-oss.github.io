@@ -40,7 +40,7 @@ h2{font-size:21px;line-height:1.3;margin-bottom:4px}h3{font-size:17px;margin:20p
 .pt{width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}.pt.u{background:#fff;border:3px solid var(--c)}
 .p{position:relative;background:var(--c);color:#fff;border-radius:7px;padding:2px 8px;font-size:14px;font-weight:800;white-space:nowrap;margin-bottom:7px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}.p:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--c)}
 .d{width:11px;height:11px;border-radius:50%;background:var(--c);border:1.5px solid #fff;cursor:pointer}
-.me{background:#ffd400;color:#191600;border:2px solid #191600;border-radius:8px;padding:3px 10px;font-weight:800;font-size:15px;white-space:nowrap}
+.me small{display:block;font-size:13px;font-weight:600}.me{background:#ff1f1f;color:#fff;border:2px solid #fff;border-radius:9px;padding:4px 12px;text-align:center;line-height:1.3;box-shadow:0 2px 8px rgba(0,0,0,.5);font-weight:800;font-size:15px;white-space:nowrap}
 @media(max-width:760px){#app{grid-template:auto minmax(0,1fr) 42%/minmax(0,1fr)}#wrap{grid-row:2}aside{grid-row:3;border:0;border-top:1px solid var(--line)}header{flex-wrap:wrap}#q{order:3;width:100%}.b{padding:7px 9px;font-size:14px}#leg{font-size:13px;gap:1px 8px}}
 </style>
 </head>
@@ -76,7 +76,7 @@ const put=(h,x,y,z,f,ya=.5)=>{const d=document.createElement('div');d.innerHTML=
 /* 구역 바탕은 한 번만 그리고, 이름표와 물건은 움직일 때마다 다시 그린다 */
 function shapes(){shp.forEach(o=>o.setMap(null));shp=[];if(!on[0])return;P.Z.forEach((z,i)=>{if(!z.R.length)return;const s=i===sel,o=new kakao.maps.Polygon({map,path:z.R.map(r=>r.map(p=>LL(p[0],p[1]))),strokeWeight:s?5:2.5,strokeColor:dev()?col(z):'#d35400',strokeOpacity:1,fillColor:dev()?col(z):'#ffab5c',fillOpacity:s?.34:.2,zIndex:s?3:1});kakao.maps.event.addListener(o,'click',e=>{if(rvOn)return road(e.latLng);pick(i)});shp.push(o)})}
 function draw(){ov.forEach(o=>o.setMap(null));ov=[];const B=map.getBounds(),a=B.getSouthWest(),b=B.getNorthEast(),lv=map.getLevel(),pj=map.getProjection(),see=(x,y)=>x>a.getLng()&&x<b.getLng()&&y>a.getLat()&&y<b.getLat(),box=[],fit=(x,y,w,h,ya)=>{const p=pj.containerPointFromCoords(LL(x,y)),q=[p.x-w/2,p.y-h*ya,p.x+w/2,p.y+h*(1-ya)];if(box.some(e=>q[0]<e[2]&&q[2]>e[0]&&q[1]<e[3]&&q[3]>e[1]))return 0;box.push(q);return 1};
- const s=P.s;if(s&&s.x&&!s.z){fit(s.x,s.y,130,34,1);put(`<div class="me">${s.i?'이 물건':'찾던 자리'}</div>`,s.x,s.y,9,null,1.25)}
+ const s=P.s;if(s&&s.x&&!s.z){fit(s.x,s.y,130,34,1);{const t=s.g&&s.g.length?Math.max(...s.g.flat().map(p=>p[1])):s.y;put(`<div class="me">${s.h?'누른 땅':s.i?'누른 물건':'찾던 자리'}${s.n?`<small>${E(s.n.split(' ').slice(s.h?0:2).join(' ').slice(0,26))}${s.i&&!(s.g&&s.g.length)?' (자리 대략)':''}</small>`:''}</div>`,s.x,t,9,null,1.18)}}
  if(on[0])[...P.Z.keys()].sort((i,j)=>(j===sel)-(i===sel)||(P.Z[j].k===3)-(P.Z[i].k===3)||P.Z[i].d-P.Z[j].d).forEach(i=>{const z=P.Z[i];if(!see(z.x,z.y))return;const n=z.n.length>15&&i!==sel?z.n.slice(0,14)+'…':z.n,t=dev()?z.s:z.s?z.s.slice(0,4)+'년까지':'끝나는 해 모름',w=Math.max(n.length,t.length)*13+20,c=`--c:${col(z)}`;
   if((lv<=6||i===sel)&&fit(z.x,z.y,w,42,.5)||i===sel)put(`<div class="zl${i===sel?' on':''}" style="${c}">${E(n)}<small>${E(t)}</small></div>`,z.x,z.y,i===sel?8:5,()=>pick(i));else if(!z.R.length||lv>6)put(`<div class="pt${z.u?' u':''}" style="${c}" title="${E(z.n)}"></div>`,z.x,z.y,2,()=>pick(i))});
  if(on[1]&&lv<=7){const G=new Map;for(const r of R)if(TY[ty][1](r)&&see(r[9],r[10])){const k=r[9]+','+r[10];(G.get(k)||G.set(k,[]).get(k)).push(r)}
@@ -99,7 +99,10 @@ function road(p){new kakao.maps.RoadviewClient().getNearestPanoId(p,80,id=>{if(!
 const rvOff=()=>{$('#rv').style.display=$('#rvx').style.display='none';$('#rv').innerHTML=''};
 /* 카카오 축척: 1단계가 한 칸 0.5m쯤이고 한 단계마다 두 배 */
 const lvl=w=>Math.max(2,Math.min(8,Math.round(Math.log2(w*1000/Math.max(300,$('#map').clientWidth)/.5))+1));
-function first(){map.setLevel(home);map.setCenter(LL(P.c[0],P.c[1]))}
+/* 누른 물건: 땅 경계를 굵은 빨간 선으로 두르고 그 자리를 한가운데에 둔다 (대표님 2027-01-02 21:28) */
+const dec6=t=>t?t.split('!').map(t=>{let i=0,x=0,y=0;const o=[],n=()=>{let r=0,f=0,b;do{b=t.charCodeAt(i++)-63;r|=(b&31)<<f;f+=5}while(b>=32);return r&1?~(r>>1):r>>1};while(i<t.length){x+=n();y+=n();o.push([x/1e6,y/1e6])}return o}).filter(r=>r.length>2):[];
+function first(){const s=P.s;if(s&&s.x&&!s.z){const g=s.g||[];if(g.length){const b=new kakao.maps.LatLngBounds();g.flat().forEach(p=>b.extend(LL(p[0],p[1])));map.setBounds(b,120,120,120,120);if(map.getLevel()<2)map.setLevel(2)}else map.setLevel(2);return map.setCenter(LL(s.x,s.y))}map.setLevel(home);map.setCenter(LL(P.c[0],P.c[1]))}
+function mine(){const s=P.s;if(!s||!s.x||s.z)return;s.g=dec6(s.G);const pa=s.g.map(r=>r.map(p=>LL(p[0],p[1])));if(pa.length)for(const[w,c,z]of[[9,'#fff',20],[5,'#ff1f1f',21]])new kakao.maps.Polygon({map,path:pa,strokeWeight:w,strokeColor:c,strokeOpacity:1,fillColor:'#ff1f1f',fillOpacity:z===21?.16:0,zIndex:z});else new kakao.maps.Circle({map,center:LL(s.x,s.y),radius:14,strokeWeight:5,strokeColor:'#ff1f1f',strokeOpacity:1,fillColor:'#ff1f1f',fillOpacity:.14,zIndex:21})}
 let D;
 async function start(){const h=location.hash.slice(1);if(!h){$('#side').innerHTML='<h2>분석실에서 열어 주세요</h2><p class="sub">분석실 「개발정보」나 「보상」 지도에서 확대한 뒤 오른쪽 위 「항공사진」을 누르면, 그 자리가 여기에 열립니다.</p>';P={m:'dev',c:[126.978,37.5665],w:6,r:1e3,s:null,L:[]}}
  else try{P=await unpack(h)}catch(e){console.error(e);return msg('주소가 잘려서 구역을 읽지 못했습니다. 분석실에서 다시 눌러 주세요.')}
@@ -109,7 +112,7 @@ async function start(){const h=location.hash.slice(1);if(!h){$('#side').innerHTM
  const U=[...new Set(P.Z.map(z=>z.k))].sort();$('#leg').innerHTML=U.map(k=>`<span><i class="${dev()?'':'o'}" style="--c:${(dev()?PH:KD)[k][1]}"></i>${(dev()?PH:KD)[k][0]}</span>`).join('')+`<span><i class="o" style="--c:var(--ct)"></i>경매</span><span><i class="o" style="--c:var(--pb)"></i>압류공매</span><span><i class="o" style="--c:var(--tr)"></i>신탁공매</span><span><i class="o" style="--c:var(--et)"></i>그 밖</span>`;
  home=P.a?lvl(P.w):Math.max(lvl(P.w),6);map=new kakao.maps.Map($('#map'),{center:LL(P.c[0],P.c[1]),level:home});window.MAP=map;ps=new kakao.maps.services.Places();gc=new kakao.maps.services.Geocoder();map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
  kakao.maps.event.addListener(map,'idle',draw);kakao.maps.event.addListener(map,'click',e=>{if(rvOn)road(e.latLng)});
- if(P.a)$('#sky').click();if(h)list();shapes();msg('');const i=P.s&&P.s.z?P.Z.findIndex(z=>z.d<.02&&z.n===P.s.n):-1;if(i>=0)pick(i,0);else draw();
+ if(P.a)$('#sky').click();mine();if(P.s&&P.s.x&&!P.s.z){$('#lot').click();$('#back').textContent='누른 물건 자리로';first()}if(h)list();shapes();msg('');const i=P.s&&P.s.z?P.Z.findIndex(z=>z.d<.02&&z.n===P.s.n):-1;if(i>=0)pick(i,0);else draw();
  const g=P.s&&P.s.i&&R.filter(r=>P.s.i===(r[0]?r[1]:'C'+r[1]+'|'+r[2]));if(g&&g.length)items(g)}
 $('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('back'in d){list();shapes();draw()}else if(d.z)pick(+d.z);else if(d.ty){ty=d.ty;mo=30;pick(sel,0)}else if('mo'in d){mo+=50;const y=$('#side').scrollTop;pick(sel,0);$('#side').scrollTop=y}else if(d.i){const r=R[+d.i];map.setLevel(3);map.setCenter(LL(r[9],r[10]));items(R.filter(x=>x[9]===r[9]&&x[10]===r[10]))}else if(d.rv){const[x,y]=d.rv.split(',');road(LL(+x,+y))}};
 const tg=(q,f)=>$(q).onclick=()=>{const b=$(q),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);f(v)};
