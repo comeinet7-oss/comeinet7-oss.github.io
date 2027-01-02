@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>다음지도로 동네 보기</title>
+<!-- 분석실1 「개발정보」「보상」에서 넘어오는 화면. 구역과 공사는 주소의 # 뒤에 접혀서 온다(분석실 jb/dm.js). 국토부 구역 경계는 공개 배포하면 안 되는 자료라 이 저장소에는 파일로 두지 않는다. 경매·공매 물건은 data.json(공개 자료)을 같이 쓴다 -->
+<style>
+:root{--ink:#141a22;--sub:#566070;--line:#d8dee7;--nv:#3a4048;--ct:#0d2a5c;--pb:#0a6b4c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#eef1f5;font-size:16px;line-height:1.45}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #ff9f1a;outline-offset:2px}
+#app{position:fixed;inset:0;display:grid;grid-template:auto minmax(0,1fr)/372px minmax(0,1fr)}
+header{grid-column:1/-1;background:var(--nv);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:56px}
+header b{font-size:19px;white-space:nowrap;margin-right:auto}
+#q{width:250px;min-width:0;height:40px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:var(--ink)}
+#home{color:#fff;border:1px solid #fff;border-radius:8px;height:40px;padding:0 14px;font-weight:700;text-decoration:none;display:flex;align-items:center;white-space:nowrap}
+aside{background:#fff;overflow-y:auto;border-right:1px solid var(--line);padding:14px 16px 30px}
+h2{font-size:21px;line-height:1.3;margin-bottom:4px}h3{font-size:17px;margin:20px 0 4px}
+.sub{color:var(--sub);font-size:15px}
+.row{display:grid;grid-template-columns:13px minmax(0,1fr) auto;gap:3px 9px;align-items:start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:10px 0}
+.row:hover{background:#f4f6f9}.row i{width:13px;height:13px;border-radius:3px;margin-top:5px;background:var(--c)}.row i.o{border-radius:50%}
+.row b{display:block;font-size:16px;overflow-wrap:anywhere}.row small{display:block;font-size:14.5px;color:var(--sub)}.row em{font-style:normal;font-weight:700;white-space:nowrap;font-size:15px}
+.bk{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font-weight:700;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0}.kv dt{color:var(--sub)}.kv dd{font-weight:700}
+.st{display:inline-block;background:var(--c);color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;font-size:15px}
+.seg{display:flex;gap:5px;margin:8px 0}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 2px;font-weight:700;font-size:15px}.seg button[aria-pressed=true]{background:var(--nv);color:#fff;border-color:var(--nv)}
+.more{width:100%;border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px;font-weight:700;margin-top:8px}
+#wrap{position:relative;min-width:0;min-height:0}#map,#rv{position:absolute;inset:0}#rv{display:none;z-index:6}
+#rvx{display:none;position:absolute;z-index:7;left:12px;top:12px}
+.tool{position:absolute;z-index:4;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 20px)}
+.b{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;font-weight:700;font-size:15.5px;white-space:nowrap;box-shadow:0 1px 5px rgba(20,30,50,.25)}.b[aria-pressed=true]{background:var(--nv);color:#fff;border-color:var(--nv)}
+#leg{position:absolute;z-index:4;left:10px;bottom:28px;background:rgba(255,255,255,.95);border-radius:9px;padding:6px 11px;display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14.5px;box-shadow:0 1px 5px rgba(20,30,50,.25);max-width:calc(100% - 80px)}#leg span{display:flex;align-items:center;gap:5px}#leg i{width:12px;height:12px;border-radius:3px;background:var(--c)}#leg i.o{border-radius:50%}
+#msg{position:absolute;z-index:8;left:50%;top:50%;transform:translate(-50%,-50%);background:#141a22;color:#fff;border-radius:10px;padding:12px 18px;max-width:min(440px,90%)}#msg:empty{display:none}
+#far{position:absolute;z-index:5;left:50%;top:64px;transform:translateX(-50%);background:#fff3d1;border:1px solid #e09a00;border-radius:9px;padding:7px 14px;font-weight:700;font-size:15px;width:max-content;max-width:88%}#far[hidden]{display:none}
+.zl{background:#fff;border:2px solid var(--c);border-radius:8px;padding:1px 8px 2px;font-size:14px;font-weight:700;text-align:center;line-height:1.3;white-space:nowrap;cursor:pointer;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.25)}.zl small{display:block;color:var(--c);font-size:13px;font-weight:800}.zl.on{background:var(--c);color:#fff}.zl.on small{color:#fff}
+.pt{width:18px;height:18px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}.pt.u{background:#fff;border:3px solid var(--c)}
+.p{position:relative;background:var(--c);color:#fff;border-radius:7px;padding:2px 8px;font-size:14px;font-weight:800;white-space:nowrap;margin-bottom:7px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}.p:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--c)}
+.d{width:11px;height:11px;border-radius:50%;background:var(--c);border:1.5px solid #fff;cursor:pointer}
+.me{background:#ffd400;color:#191600;border:2px solid #191600;border-radius:8px;padding:3px 10px;font-weight:800;font-size:15px;white-space:nowrap}
+@media(max-width:760px){#app{grid-template:auto minmax(0,1fr) 42%/minmax(0,1fr)}#wrap{grid-row:2}aside{grid-row:3;border:0;border-top:1px solid var(--line)}header{flex-wrap:wrap}#q{order:3;width:100%}.b{padding:7px 9px;font-size:14px}#leg{font-size:13px;gap:1px 8px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header><b id="ti">다음지도로 동네 보기</b><input id="q" type="search" placeholder="주소나 역, 동네 찾기" aria-label="주소나 장소 찾기" autocomplete="off"><a id="home" href="https://claude.ai/artifact/FBS3MQM7bBTjgxgcQYbabz">← 분석실로</a></header>
+<aside id="side"></aside>
+<div id="wrap"><div id="map"></div>
+<div class="tool"><button class="b" id="sky" aria-pressed="false">항공사진</button><button class="b" id="lot" aria-pressed="false">땅 경계</button><button class="b" id="rvb" aria-pressed="false">로드뷰</button><button class="b" id="t0" aria-pressed="true">구역</button><button class="b" id="t1" aria-pressed="true">경매·공매</button><button class="b" id="back">처음 자리</button></div>
+<div id="far" hidden>여기는 넘어온 자료 밖입니다. 분석실 지도를 이 동네로 옮겨 다시 누르세요.</div>
+<div id="leg"></div><div id="rv"></div><button class="b" id="rvx">← 지도로 돌아가기</button><div id="msg">지도를 불러오는 중입니다.</div></div>
+</div>
+<script>
+'use strict';
+const KEY='1b4a3789d44a0c9e221163e65f833667',$=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 색은 분석실 개발정보·보상 지도와 같다. 바꾸면 양쪽을 같이 바꾼다 */
+const PH=[['사업계획','#e00012'],['사업시작','#b85c00'],['사업진행','#1d5fc4'],['관리처분·이주·착공','#3a4048'],['단계 모름','#87919b']],KD=[['도로','#7a2fc2'],['철도','#6b4a3a'],['하천','#00766c'],['산업단지','#b34700'],['택지·도시개발','#c2185b'],['공원·녹지','#4b7f1f'],['주차장','#1f5fae'],['학교·공공시설','#6b7680']];
+let P,map,ps,gc,ov=[],shp=[],R=[],sel=-1,home,on=[1,1],ty='H',mo=30,rvOn=0;
+const dev=()=>P.m==='dev',col=z=>dev()?PH[z.k][1]:KD[z.k][1];
+const msg=(t,ms)=>{$('#msg').textContent=t||'';if(ms)setTimeout(()=>$('#msg').textContent='',ms)};
+const LL=(x,y)=>new kakao.maps.LatLng(y,x),sh=m=>{if(m>=1e4){const e=Math.floor(m/1e4),r=Math.floor(m%1e4/1e3);return e+'억'+(r?' '+r+'천':'')}return m>=1000?Math.round(m/100)/10+'천만':Math.round(m).toLocaleString()+'만'};
+const km=(a,b,c,d)=>Math.hypot((a-c)*111.32*Math.cos(b*Math.PI/180),(b-d)*110.95),mt=k=>k<.01?'안':k<1?Math.max(10,Math.round(k*100)*10)+'m':k.toFixed(1)+'km';
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+const dd=d=>{const n=Math.round((Date.parse(d)-Date.parse(today))/864e5);return `${+d.slice(5,7)}월 ${+d.slice(8)}일${n?` (${n}일 남음)`:' (오늘)'}`};
+async function unpack(h){const s=atob(h.replace(/-/g,'+').replace(/_/g,'/')),b=Uint8Array.from(s,c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())}
+/* 경계 글자를 [경도,위도] 줄로 푼다 (jb/dm.js enc의 반대) */
+const dec=s=>s?s.split('!').map(t=>{let i=0,x=0,y=0;const o=[],n=()=>{let r=0,f=0,b;do{b=t.charCodeAt(i++)-63;r|=(b&31)<<f;f+=5}while(b>=32);return r&1?~(r>>1):r>>1};while(i<t.length){x+=n();y+=n();o.push([x/1e5,y/1e5])}return o}).filter(r=>r.length>2):[];
+const inR=(r,x,y)=>{let c=0;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[p,q]=r[j];if(b>y!==q>y&&x<(p-a)*(y-b)/(q-b)+a)c=!c}return c};
+/* 구역 경계까지 거리(안이면 0). 경계가 없으면 가운데 점까지 */
+const far=(z,x,y)=>{if(!z.R.length)return km(x,y,z.x,z.y);let c=0;for(const r of z.R)if(inR(r,x,y))c=!c;if(c)return 0;const kx=111.32*Math.cos(y*Math.PI/180),ky=110.95;let m=1e9;for(const r of z.R)for(let i=0,j=r.length-1;i<r.length;j=i++){const ax=(r[j][0]-x)*kx,ay=(r[j][1]-y)*ky,ux=(r[i][0]-r[j][0])*kx,uy=(r[i][1]-r[j][1])*ky,t=Math.max(0,Math.min(1,-(ax*ux+ay*uy)/(ux*ux+uy*uy||1)));m=Math.min(m,Math.hypot(ax+ux*t,ay+uy*t))}return m};
+const TY={H:['집',r=>'AVDO'.includes(r[4])],L:['땅',r=>r[4]==='L'],X:['모두',()=>1]},C=r=>r[0]?'var(--pb)':'var(--ct)';
+const put=(h,x,y,z,f,ya=.5)=>{const d=document.createElement('div');d.innerHTML=h;const n=d.firstElementChild;n.setAttribute('role','button');n.onclick=e=>{e.stopPropagation();f&&f()};const o=new kakao.maps.CustomOverlay({map,position:LL(x,y),content:n,yAnchor:ya,zIndex:z,clickable:true});ov.push(o);return o};
+/* 구역 바탕은 한 번만 그리고, 이름표와 물건은 움직일 때마다 다시 그린다 */
+function shapes(){shp.forEach(o=>o.setMap(null));shp=[];if(!on[0])return;P.Z.forEach((z,i)=>{if(!z.R.length)return;const s=i===sel,o=new kakao.maps.Polygon({map,path:z.R.map(r=>r.map(p=>LL(p[0],p[1]))),strokeWeight:s?5:2.5,strokeColor:dev()?col(z):'#d35400',strokeOpacity:1,fillColor:dev()?col(z):'#ffab5c',fillOpacity:s?.34:.2,zIndex:s?3:1});kakao.maps.event.addListener(o,'click',e=>{if(rvOn)return road(e.latLng);pick(i)});shp.push(o)})}
+function draw(){ov.forEach(o=>o.setMap(null));ov=[];const B=map.getBounds(),a=B.getSouthWest(),b=B.getNorthEast(),lv=map.getLevel(),pj=map.getProjection(),see=(x,y)=>x>a.getLng()&&x<b.getLng()&&y>a.getLat()&&y<b.getLat(),box=[],fit=(x,y,w,h,ya)=>{const p=pj.containerPointFromCoords(LL(x,y)),q=[p.x-w/2,p.y-h*ya,p.x+w/2,p.y+h*(1-ya)];if(box.some(e=>q[0]<e[2]&&q[2]>e[0]&&q[1]<e[3]&&q[3]>e[1]))return 0;box.push(q);return 1};
+ const s=P.s;if(s&&s.x&&!s.z){fit(s.x,s.y,130,34,1);put(`<div class="me">${s.i?'이 물건':'찾던 자리'}</div>`,s.x,s.y,9,null,1.25)}
+ if(on[0])[...P.Z.keys()].sort((i,j)=>(j===sel)-(i===sel)||(P.Z[j].k===3)-(P.Z[i].k===3)||P.Z[i].d-P.Z[j].d).forEach(i=>{const z=P.Z[i];if(!see(z.x,z.y))return;const n=z.n.length>15&&i!==sel?z.n.slice(0,14)+'…':z.n,t=dev()?z.s:z.s?z.s.slice(0,4)+'년까지':'끝나는 해 모름',w=Math.max(n.length,t.length)*13+20,c=`--c:${col(z)}`;
+  if((lv<=6||i===sel)&&fit(z.x,z.y,w,42,.5)||i===sel)put(`<div class="zl${i===sel?' on':''}" style="${c}">${E(n)}<small>${E(t)}</small></div>`,z.x,z.y,i===sel?8:5,()=>pick(i));else if(!z.R.length||lv>6)put(`<div class="pt${z.u?' u':''}" style="${c}" title="${E(z.n)}"></div>`,z.x,z.y,2,()=>pick(i))});
+ if(on[1]&&lv<=7){const G=new Map;for(const r of R)if(TY[ty][1](r)&&see(r[9],r[10])){const k=r[9]+','+r[10];(G.get(k)||G.set(k,[]).get(k)).push(r)}
+  for(const g of [...G.values()].sort((p,q)=>p[0][6]-q[0][6])){const r=g[0],m=Math.min(...g.map(x=>x[6])),t=(g.length>1?g.length+'개 ':'')+sh(m);if(lv<=5&&fit(r[9],r[10],t.length*11+20,32,1))put(`<div class="p" style="--c:${C(r)}" title="${E(r[2])}">${t}</div>`,r[9],r[10],4,()=>items(g),1);else put(`<div class="d" style="--c:${C(r)}" title="${E(r[2])}"></div>`,r[9],r[10],1,()=>items(g))}}
+ const c=map.getCenter();$('#far').hidden=km(c.getLng(),c.getLat(),P.c[0],P.c[1])<=P.r+.3}
+const zr=i=>{const z=P.Z[i];return `<button class="row" data-z="${i}"><i class="${z.R.length&&dev()?'':'o'}" style="--c:${col(z)}"></i><span><b>${E(z.n)}</b><small>${E(z.t)}${dev()?z.h?` · 새로 짓는 집 ${z.h.toLocaleString()}세대`:'':`${z.s?` · ${+z.s.slice(0,4)}년까지`:''}${z.h?` · 개인 땅 ${z.h}필지`:z.u?' · 개인 땅 확인 전':''}`}</small></span><em style="color:${col(z)}">${dev()?E(z.s):mt(z.d)}</em></button>`};
+const ir=(r,d)=>`<button class="row" data-i="${R.indexOf(r)}"><i class="o" style="--c:${C(r)}"></i><span><b>${E(r[2].split(' ').slice(1).join(' '))}</b><small>${r[0]?'공매':'경매'} · ${E(r[3].split(',')[0])}${r[11]?' 지분':''} · ${dd(r[8])}${d!=null?` · ${mt(d)}${d<.01?'':' 거리'}`:''}</small></span><em>${sh(r[6])}원</em></button>`;
+function list(){sel=-1;const A=[...P.Z.keys()].sort((i,j)=>P.Z[i].d-P.Z[j].d),f=s=>A.filter(i=>P.Z[i].s===s),m=f('관리처분·이주'),n=f('사업시행인가');
+ const S=(t,d,L,k=12)=>L.length?`<h3>${t} ${L.length}곳</h3><p class="sub">${d}</p>${L.slice(0,k).map(zr).join('')}${L.length>k?`<details><summary class="more">나머지 ${L.length-k}곳 보기</summary>${L.slice(k).map(zr).join('')}</details>`:''}`:'';
+ $('#side').innerHTML=dev()?`<h2>${E(P.s?P.s.n:'이 동네')} 둘레</h2><p class="sub">둘레 ${P.r}km 안의 구역 ${A.length}곳입니다. 구역을 누르면 그 옆 경매·공매가 가까운 차례로 나옵니다.</p>
+ ${m.length||n.length?'':'<h3>이주가 다가온 구역</h3><p class="sub">이 범위의 자료에는 없습니다.</p>'}${S('이주가 나올 구역',`관리처분인가가 나 이주하거나 곧 할 단계입니다. 이미 이주가 끝난 곳이 섞일 수 있어 조합에 물어봅니다.`,m)}${S('그다음 차례','사업시행인가까지 온 곳입니다. 관리처분인가가 나면 이주가 시작됩니다.',n)}${S('나머지 구역','가까운 차례입니다.',A.filter(i=>!m.includes(i)&&!n.includes(i)))}`
+ :`<h2>${E(P.s?P.s.n:'이 동네')} 둘레</h2><p class="sub">둘레 ${P.r}km 안의 보상 공사 ${A.length}곳입니다. 속이 빈 동그라미는 개인 땅이 남았는지 확인 전입니다.</p>${S('가까운 공사','공사를 누르면 그 옆 경매·공매가 나옵니다.',A,40)}`;$('#side').scrollTop=0}
+function pick(i,go=1){if(i!==sel)mo=30;sel=i;const z=P.Z[i];if(go){const b=new kakao.maps.LatLngBounds();(z.R.length?z.R.flat():[[z.x-.004,z.y-.003],[z.x+.004,z.y+.003]]).forEach(p=>b.extend(LL(p[0],p[1])));const k=1/111;b.extend(LL(z.x-k,z.y-k*.8));b.extend(LL(z.x+k,z.y+k*.8));map.setBounds(b,30,30,30,30)}
+ const N=dev()?1:2,A=R.map(r=>[r,Math.abs(r[9]-z.x)<.06&&Math.abs(r[10]-z.y)<.06?far(z,r[9],r[10]):99]).filter(q=>q[1]<=N).sort((p,q)=>p[1]-q[1]),L=A.filter(q=>TY[ty][1](q[0]));
+ $('#side').innerHTML=`<button class="bk" data-back>← 둘레 목록</button><h2>${E(z.n)}</h2><p style="--c:${col(z)}"><span class="st">${dev()?E(z.s):E(z.t)}</span></p><dl class="kv">${dev()?`<dt>종류</dt><dd>${E(z.t)}</dd><dt>새로 짓는 집</dt><dd>${z.h?z.h.toLocaleString()+'세대':'자료 없음'}</dd>`:`<dt>끝나는 때</dt><dd>${z.s?E(z.s.replace('-','년 ')+'월'):'고시에 없음'}</dd><dt>개인 땅</dt><dd>${z.h?z.h+'필지':z.u?'확인 전':'자료 없음'}</dd>`}</dl>
+ ${dev()&&z.s==='관리처분·이주'?'<p class="sub">이 구역 사람들이 둘레로 옮겨 갈 수 있습니다. 실제 이주 시작일은 조합에 물어봅니다.</p>':''}
+ <h3>둘레 ${N}km 안 경매·공매 ${L.length}건</h3><div class="seg">${Object.keys(TY).map(k=>`<button data-ty="${k}" aria-pressed="${k===ty}">${TY[k][0]} ${A.filter(q=>TY[k][1](q[0])).length}</button>`).join('')}</div>${L.slice(0,mo).map(q=>ir(q[0],q[1])).join('')||'<p class="sub">지금은 없습니다.</p>'}${L.length>mo?`<button class="more" data-mo>더 보기 (${L.length-mo}건)</button>`:''}<p class="sub" style="margin-top:12px">거리는 구역 경계에서 잰 직선거리입니다. 구역 안 물건의 조합원 자격과 보상 여부는 분석실에서 따로 봅니다.</p>`;$('#side').scrollTop=0;shapes();draw()}
+function items(g){const r=g[0],near=P.Z.map((z,i)=>[i,far(z,r[9],r[10])]).sort((a,b)=>a[1]-b[1]).slice(0,5);if(sel>=0){sel=-1;shapes()}$('#side').innerHTML=`<button class="bk" data-back>← 둘레 목록</button><h2>${g.length>1?'이 물건은 여러개의 물건이 있는 물건입니다':E(r[2])}</h2>${g.length>1?`<p class="sub">같은 자리에 ${g.length}개입니다.</p>`:''}${g.map(r=>`<dl class="kv" style="border-top:1px solid var(--line);padding-top:8px"><dt>번호</dt><dd>${r[0]?'공매':'경매'} ${E(r[1])}</dd>${g.length>1?`<dt>주소</dt><dd>${E(r[2])}</dd>`:''}<dt>종류</dt><dd>${E(r[3].replace(/,/g,' · '))}</dd><dt>감정가</dt><dd>${sh(r[5])}원</dd><dt>최저가</dt><dd>${sh(r[6])}원${r[5]?` (${Math.round(r[6]/r[5]*100)}%)`:''}</dd><dt>유찰</dt><dd>${r[7]}회</dd><dt>입찰</dt><dd>${dd(r[8])}</dd></dl>`).join('')}<button class="more" data-rv="${r[9]},${r[10]}">이 자리 로드뷰</button>${r[12]?'':'<p class="sub">자리가 대략입니다.</p>'}<h3>가까운 ${dev()?'구역':'공사'}</h3>${near.map(q=>{P.Z[q[0]].q=q[1];return zr(q[0]).replace(/<\/small>/,` · ${mt(q[1])}${q[1]<.01?'에 있음':' 거리'}</small>`)}).join('')||'<p class="sub">이 범위에는 없습니다.</p>'}<p class="sub" style="margin-top:12px">권리는 확인하지 않은 공개 정보입니다. 공매 ${E(D.g)}, 법원 ${E(D.c)} 조사 자료를 씁니다.</p>`;$('#side').scrollTop=0}
+function road(p){new kakao.maps.RoadviewClient().getNearestPanoId(p,80,id=>{if(!id)return msg('이 자리 80m 안에는 로드뷰가 없습니다.',2200);$('#rv').style.display=$('#rvx').style.display='block';new kakao.maps.Roadview($('#rv')).setPanoId(id,p)})}
+const rvOff=()=>{$('#rv').style.display=$('#rvx').style.display='none';$('#rv').innerHTML=''};
+/* 카카오 축척: 1단계가 한 칸 0.5m쯤이고 한 단계마다 두 배 */
+const lvl=w=>Math.max(2,Math.min(8,Math.round(Math.log2(w*1000/Math.max(300,$('#map').clientWidth)/.5))+1));
+function first(){map.setLevel(home);map.setCenter(LL(P.c[0],P.c[1]))}
+let D;
+async function start(){const h=location.hash.slice(1);if(!h){$('#side').innerHTML='<h2>분석실에서 열어 주세요</h2><p class="sub">분석실 「개발정보」나 「보상」 지도에서 동네를 확대하고 노란 「다음지도로 동네 보기」 단추를 누르면, 그 동네의 구역이 여기에 그려집니다.</p>';P={m:'dev',c:[126.978,37.5665],w:6,r:1e3,s:null,L:[]}}
+ else try{P=await unpack(h)}catch(e){console.error(e);return msg('주소가 잘려서 구역을 읽지 못했습니다. 분석실에서 다시 눌러 주세요.')}
+ P.Z=P.L.map(v=>({n:v[0],t:v[1],k:v[2],s:v[3],h:v[4],x:v[5],y:v[6],R:dec(v[7]),u:v[8],d:km(v[5],v[6],P.c[0],P.c[1])}));
+ D=await fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>({r:[]}));R=D.r.filter(r=>r[8]>=today&&r[9]);
+ document.title=(dev()?'개발정보':'보상')+' 다음지도';$('#ti').textContent=(dev()?'개발정보':'보상')+' · 다음지도로 동네 보기';if(!dev()){ty='L';$('#t0').textContent='공사'}
+ const U=[...new Set(P.Z.map(z=>z.k))].sort();$('#leg').innerHTML=U.map(k=>`<span><i class="${dev()?'':'o'}" style="--c:${(dev()?PH:KD)[k][1]}"></i>${(dev()?PH:KD)[k][0]}</span>`).join('')+`<span><i class="o" style="--c:var(--ct)"></i>경매</span><span><i class="o" style="--c:var(--pb)"></i>공매</span>`;
+ home=Math.max(lvl(P.w),dev()?5:P.s?5:6);map=new kakao.maps.Map($('#map'),{center:LL(P.c[0],P.c[1]),level:home});window.MAP=map;ps=new kakao.maps.services.Places();gc=new kakao.maps.services.Geocoder();map.addControl(new kakao.maps.ZoomControl(),kakao.maps.ControlPosition.RIGHT);
+ kakao.maps.event.addListener(map,'idle',draw);kakao.maps.event.addListener(map,'click',e=>{if(rvOn)road(e.latLng)});
+ if(h)list();shapes();msg('');const i=P.s&&P.s.z?P.Z.findIndex(z=>z.d<.02&&z.n===P.s.n):-1;if(i>=0)pick(i,0);else draw();
+ const g=P.s&&P.s.i&&R.filter(r=>P.s.i===(r[0]?r[1]:'C'+r[1]+'|'+r[2]));if(g&&g.length)items(g)}
+$('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('back'in d){list();shapes();draw()}else if(d.z)pick(+d.z);else if(d.ty){ty=d.ty;mo=30;pick(sel,0)}else if('mo'in d){mo+=50;const y=$('#side').scrollTop;pick(sel,0);$('#side').scrollTop=y}else if(d.i){const r=R[+d.i];map.setLevel(3);map.setCenter(LL(r[9],r[10]));items(R.filter(x=>x[9]===r[9]&&x[10]===r[10]))}else if(d.rv){const[x,y]=d.rv.split(',');road(LL(+x,+y))}};
+const tg=(q,f)=>$(q).onclick=()=>{const b=$(q),v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);f(v)};
+tg('#sky',v=>map.setMapTypeId(kakao.maps.MapTypeId[v?'HYBRID':'ROADMAP']));tg('#lot',v=>map[v?'addOverlayMapTypeId':'removeOverlayMapTypeId'](kakao.maps.MapTypeId.USE_DISTRICT));
+tg('#rvb',v=>{rvOn=v;map[v?'addOverlayMapTypeId':'removeOverlayMapTypeId'](kakao.maps.MapTypeId.ROADVIEW);if(v)msg('하늘색 길을 누르면 로드뷰가 열립니다.',2200)});
+tg('#t0',v=>{on[0]=v;shapes();draw()});tg('#t1',v=>{on[1]=v;draw()});$('#back').onclick=first;$('#rvx').onclick=rvOff;
+$('#q').onkeydown=e=>{const q=e.target.value.trim();if(e.key!=='Enter'||e.isComposing||!q)return;const mv=d=>{map.setLevel(4);map.setCenter(LL(+d.x,+d.y));e.target.blur()};gc.addressSearch(q,(d,s)=>s==='OK'&&d.length?mv(d[0]):ps.keywordSearch(q,(d,s)=>s==='OK'&&d.length?mv(d[0]):msg('찾지 못했습니다.',2000)))};
+$('#home').onclick=e=>{e.preventDefault();const u=e.currentTarget.href;window.close();setTimeout(()=>{location.href=u},250)};
+addEventListener('hashchange',()=>location.reload());addEventListener('keydown',e=>{if(e.key==='Escape')rvOff()});
+const s=document.createElement('script');s.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${KEY}&libraries=services&autoload=false`;
+s.onload=()=>kakao.maps.load(()=>start().catch(e=>{console.error(e);msg('지도를 그리지 못했습니다. 새로 고침해 주세요.')}));s.onerror=()=>msg('카카오맵을 불러오지 못했습니다. 인터넷 연결이나 카카오 사용량을 확인해야 합니다.');document.head.append(s);
+</script>
+</body>
+</html>
