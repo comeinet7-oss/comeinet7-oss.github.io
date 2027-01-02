@@ -93,6 +93,11 @@ dd.lo{color:#c0301c;font-size:19px}
  #card{left:0;right:0;top:auto;bottom:0;width:auto;max-height:50%;border-radius:16px 16px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
  #cnt{top:auto;bottom:30px;font-size:14px}.b{padding:8px 11px}
 }
+/* 공매 종류 단추와 신탁공매 색 */
+#pk{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:4;display:flex;background:#fff;border:2px solid #0a6b4c;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(20,30,50,.22)}#pk[hidden]{display:none}#pk button{border:0;background:#fff;height:44px;padding:0 14px;font-size:15.5px;font-weight:700;white-space:nowrap}#pk button+button{border-left:1px solid #cfd6e0}#pk button[aria-pressed=true]{background:var(--on);color:#fff}#pk i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:1.5px solid #fff}#pk .q1{background:#0a6b4c}#pk .q2{background:#7a3cc8}
+body.t1.k2{--on:#6b2fb5;--soft:#f0e7fb}
+.p.c1.s2:not(.on),.d.c1.s2,.tg.c1.s2{background:#7a3cc8}.p.c1.s2:not(.on):after{border-top-color:#7a3cc8}
+@media(max-width:760px){#pk{left:8px;top:8px;transform:none}#pk button{padding:0 8px;font-size:13.5px;height:42px}#pk i{margin-right:4px}}
 </style>
 </head>
 <body>
@@ -113,6 +118,7 @@ dd.lo{color:#c0301c;font-size:19px}
   <button class="b" id="star"><i>★</i> 관심 <b>0</b></button>
  </div>
  <div id="card" role="region" aria-label="물건 설명"></div>
+ <div id="pk" role="group" aria-label="공매 종류" hidden></div>
  <div id="cnt" hidden></div>
  <div id="rv"></div><button class="b" id="rvx">← 지도로 돌아가기</button>
  <div id="msg">지도를 불러오는 중입니다.</div>
@@ -125,7 +131,7 @@ const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'
 /* 종류 나누기와 「1~5억, 10억 이하」 조건(small은 7일 안, 금액은 capOk)은 분석실1 첫 목록(soonK, drawSoon)과 똑같이 둔다. 거기를 바꾸면 여기도 바꾼다 */
 const cat_=k=>/상가|근린|판매|상업|상용|점포/.test(k)&&!/주택/.test(k)?'S':/오피스텔/.test(k)?'O':/아파트|주상복합/.test(k)?'A':/다세대|빌라|연립|도시형/.test(k)?'V':/단독|다가구|주거용|상가주택/.test(k)?'D':/전$|답$|전답|임야|대지|토지|도로|잡종지|과수원|목장|하천|유지|구거|묘지|부지|용지|주차장|양어장/.test(k)?'L':'E';
 const small=r=>{const n=Math.round((Date.parse(r[8])-Date.parse(today))/864e5),late=new Date().getHours()>=(r[0]?17:12),k=r[3];return n>=0&&n<=7&&!(late&&!n)&&r[6]>0&&r[5]>0&&!r[16]&&(r[4]==='S'||r[4]==='O'&&!/상가|근린/.test(k)||!/근린|상가|오피스텔|업무|판매|공장|숙박|콘도|시설|사무|기타$/.test(k))};
-const TY=[['','전체'],['A','아파트'],['V','빌라'],['S','상가'],['D','단독·다가구'],['O','오피스텔'],['L','토지'],['E','기타']],KD=['','압류공매','신탁·기타 공매','국유·공유 재산'];
+const TY=[['','전체'],['A','아파트'],['V','빌라'],['S','상가'],['D','단독·다가구'],['O','오피스텔'],['L','토지'],['E','기타']],KD=['','압류공매','신탁·기타 공매','국유·공유 재산'],KW=['','세금을 안 내서 나온 공매입니다. 공매재산명세서에서 임차인을 봅니다.','세금 압류 공매가 아닙니다. 대부분 신탁회사가 팔고 일부는 기관·회사가 팝니다. 공매재산명세서가 없어 공고문과 전입세대확인서를 봅니다.',''];/* 공매를 압류공매(녹색)와 신탁공매(보라)로 나눠 본다. 0 전체 (대표님 2027-01-02) */let pk=0;const pkOk=r=>!r[0]||!pk||r[13]===pk;
 let D,map,ps,gc,R=[],ov=[],src=0,ty='',lm=2,foc='',vis=0,so=0,mo=40,sel=null,cur=null,geo=[],seq=0;
 const won=m=>{m=Math.round(m);const e=Math.floor(m/1e4),r=m%1e4;return(e?e+'억':'')+(r?(e?' ':'')+r.toLocaleString()+'만':e?'':'0')+'원'};
 const sh=m=>{let e=Math.floor(m/1e4),r=Math.round(m%1e4/1e3);if(e&&r===10){e++;r=0}if(e)return e+'억'+(r?' '+r+'천':'');return m>=1000?Math.round(m/100)/10+'천만':Math.round(m).toLocaleString()+'만'};
@@ -138,7 +144,7 @@ const mt=m=>m<1000?Math.round(m/10)*10+'m':(m/1000).toFixed(1)+'km';
 /* 금액 단추: 1~5와 10은 그 억 이하이면서 7일 안 입찰, 0은 모든 물건. 고른 것은 다음에 열어도 그대로 */
 try{const v=localStorage.getItem('lm');if(/^([0-5]|10)$/.test(v||''))lm=+v}catch(e){}
 const keep=()=>{try{localStorage.setItem('lm',lm)}catch(e){}},capOk=r=>!lm||r.sm&&r[6]<=lm*1e4;
-function pass(r){return (!foc||!rm||rok(r,rm))&&r[0]===src&&capOk(r)&&(ty?r[4]===ty:!lm||r[4]!=='S')}
+function pass(r){return (!foc||!rm||rok(r,rm))&&r[0]===src&&pkOk(r)&&capOk(r)&&(ty?r[4]===ty:!lm||r[4]!=='S')}
 function put(html,pos,z,fn,ya=1){const el=document.createElement('div');el.innerHTML=html;const n=el.firstElementChild;if(fn)n.addEventListener('click',e=>{e.stopPropagation();fn()});const o=new kakao.maps.CustomOverlay({position:pos,content:n,yAnchor:ya,zIndex:z,clickable:true});o.setMap(map);return o}
 /* 묶음은 실제 행정구역으로 한다. 멀리: 시·도 → 가운데: 시·군·구 → 가까이: 읍·면·동 → 더 가까이: 물건마다 값. 묶음의 수는 화면에 보이는 수가 아니라 그 지역 전체의 수라서, 옮기거나 확대해도 바뀌지 않는다 */
 const SD={서울:'서울',부산:'부산',대구:'대구',인천:'인천',광주:'광주',대전:'대전',울산:'울산',세종:'세종',경기:'경기',강원:'강원',충청북:'충북',충북:'충북',충청남:'충남',충남:'충남',전라북:'전북',전북:'전북',전라남:'전남',전남:'전남',경상북:'경북',경북:'경북',경상남:'경남',경남:'경남',제주:'제주'},SAME=/^(중구|동구|서구|남구|북구|강서구|고성군)$/;
@@ -156,9 +162,9 @@ function goR(k){foc=k;if(src&&rm<3)rm=0;let L=mine();if(!L.length&&rm){rm=0;L=mi
 const SO=[['입찰 빠른 순',(a,b)=>a[8]<b[8]?-1:a[8]>b[8]?1:a[6]-b[6]],['싼 순',(a,b)=>a[6]-b[6]],['많이 떨어진 순',(a,b)=>(a[5]?a[6]/a[5]:9)-(b[5]?b[6]/b[5]:9)]];
 const dd=d=>{const n=Math.round((Date.parse(d)-Date.parse(today))/864e5);return `${+d.slice(5,7)}월 ${+d.slice(8)}일 (${n?n+'일 남음':'오늘'})`};
 function rlist(keep){const c=$('#card'),L=mine().sort(SO[so][1]),t=foc.split('|'),up=t.map((_,i)=>t.slice(0,i+1).join('|')),y=c.scrollTop;c.style.display='block';c.dataset.v='';
- const nm=(src?'온비드 공매':'법원 경매')+(ty?' '+TY.find(z=>z[0]===ty)[1]:'')+(lm?' · '+lm+'억 이하':'');
+ const nm=(src?pk?KD[pk]:'온비드 공매':'법원 경매')+(ty?' '+TY.find(z=>z[0]===ty)[1]:'')+(lm?' · '+lm+'억 이하':'');
  c.innerHTML=`<button class="x" aria-label="전국으로 돌아가기">×</button><div class="crumb"><button data-up="">전국</button>${up.slice(0,-1).map(k=>`› <button data-up="${E(k)}">${E(k.split('|').pop())}</button>`).join('')} › <span>${E(t[t.length-1])}</span></div><div class="big">${E(label(foc,1))} ${L.length.toLocaleString()}건</div><div style="color:var(--sub);font-size:15px">${nm}</div>
- <div class="so">${SO.map((o,i)=>`<button data-so="${i}" aria-pressed="${i===so}">${o[0]}</button>`).join('')}</div><div class="rf${src?' n2':''}">${[[0,'모두'],[1,'위험 빼고'],[2,'포기 확약'],[3,'★ 관심']].filter(z=>!src||z[0]%3===0).map(([i,t])=>{const k=rm;rm=0;const n=mine().filter(r=>rok(r,i)).length;rm=k;return`<button data-rm="${i}" aria-pressed="${i===rm}">${t}<b>${n.toLocaleString()}건</b></button>`}).join('')}</div>${src?'':'<div class="lg"><span><i style="background:#c0261c"></i>떠안을 위험</span><span><i style="background:#b45309"></i>싼 까닭 모름</span><span><i style="background:#fff;border:2px solid #0b7a3e"></i>포기 확약</span></div>'}${L.length?'':'<p class="note" style="font-size:16px">이 지역에는 해당하는 물건이 없습니다.</p>'}${L.slice(0,mo).map(r=>`<div class="itw"><button class="it" data-i="${R.indexOf(r)}"><b>${won(r[6])}</b><i>${r[5]?'감정가의 '+Math.round(r[6]/r[5]*100)+'%':''}</i><span>${E(r[2].split(/\s+/).slice(t.length<2||r.k[0]==='세종'?1:r.z[1].includes(' ')?3:2).join(' ')||r[2])}</span><em>${dd(r[8])} · 유찰 ${r[7]}회 · ${E(TY.find(z=>z[0]===r[4])[1])}</em><span class="tks">${tags(r)}</span></button>${sb(r)}</div>`).join('')}${L.length>mo?`<button class="b more" data-mo>더 보기 (${(L.length-mo).toLocaleString()}건 남음)</button>`:''}`;c.scrollTop=keep?y:0}
+ <div class="so">${SO.map((o,i)=>`<button data-so="${i}" aria-pressed="${i===so}">${o[0]}</button>`).join('')}</div><div class="rf${src?' n2':''}">${[[0,'모두'],[1,'위험 빼고'],[2,'포기 확약'],[3,'★ 관심']].filter(z=>!src||z[0]%3===0).map(([i,t])=>{const k=rm;rm=0;const n=mine().filter(r=>rok(r,i)).length;rm=k;return`<button data-rm="${i}" aria-pressed="${i===rm}">${t}<b>${n.toLocaleString()}건</b></button>`}).join('')}</div>${src?'':'<div class="lg"><span><i style="background:#c0261c"></i>떠안을 위험</span><span><i style="background:#b45309"></i>싼 까닭 모름</span><span><i style="background:#fff;border:2px solid #0b7a3e"></i>포기 확약</span></div>'}${L.length?'':'<p class="note" style="font-size:16px">이 지역에는 해당하는 물건이 없습니다.</p>'}${L.slice(0,mo).map(r=>`<div class="itw"><button class="it" data-i="${R.indexOf(r)}"><b>${won(r[6])}</b><i>${r[5]?'감정가의 '+Math.round(r[6]/r[5]*100)+'%':''}</i><span>${E(r[2].split(/\s+/).slice(t.length<2||r.k[0]==='세종'?1:r.z[1].includes(' ')?3:2).join(' ')||r[2])}</span><em>${r[0]?KD[r[13]]+' · ':''}${dd(r[8])} · 유찰 ${r[7]}회 · ${E(TY.find(z=>z[0]===r[4])[1])}</em><span class="tks">${tags(r)}</span></button>${sb(r)}</div>`).join('')}${L.length>mo?`<button class="b more" data-mo>더 보기 (${(L.length-mo).toLocaleString()}건 남음)</button>`:''}`;c.scrollTop=keep?y:0}
 /* 위험 표시(r[17], build.py가 넣음). 법원 비고에서 고른 글자만 있고 비고 원문은 없다. 빨강 b 보증금·권리, y 유치권, g 법정지상권, k 건물만 / 초록 h 포기 확약 / 노랑 나머지 / ''=비고 없음 / '.'=걸리는 말 없음 / null=모름. 주황=집인데 절반 아래로 떨어졌고 까닭이 비고에 없음. 공매는 법원 비고가 없어 색이 없다 */
 const RT={b:['r','보증금 떠안을 수 있음'],y:['r','유치권 신고'],g:['r','땅·건물 주인 확인'],k:['r','건물만 매각'],h:['h','포기 확약, 서류 확인'],l:['j','땅만 매각'],j:['j','지분'],p:['j','공유자가 먼저 신고'],d:['j','대지권 확인'],w:['j','위반건축물'],n:['j','농지 서류 필요'],m:['j','맹지'],t:['j','분묘']};
 let rm=0,ST=new Set((()=>{try{return JSON.parse(localStorage.star||'[]')}catch(e){return[]}})());
@@ -181,7 +187,7 @@ function draw(){
  ov.forEach(o=>o.setMap(null));ov=[];
  const b=map.getBounds(),s=b.getSouthWest(),n=b.getNorthEast(),lv=map.getLevel(),pj=map.getProjection();
  const A=mine(),D0=foc?foc.split('|').length:0,t=A.length<=40&&foc?3:Math.max(tier(lv),Math.min(D0,3)),see=(la,ln)=>la>s.getLat()&&la<n.getLat()&&ln>s.getLng()&&ln<n.getLng(),L=A.filter(r=>see(r[10],r[9]));vis=L.length;
- const c=$('#cnt'),nm=(src?'온비드 공매':'법원 경매')+(lm?' 7일 안 '+lm+'억 이하':'')+(ty?' '+TY.find(t=>t[0]===ty)[1]:'');c.hidden=!!foc;
+ const c=$('#cnt'),nm=(src?pk?KD[pk]:'온비드 공매':'법원 경매')+(lm?' 7일 안 '+lm+'억 이하':'')+(ty?' '+TY.find(t=>t[0]===ty)[1]:'');c.hidden=!!foc;
  c.innerHTML=!A.length?`${nm} 물건이 없습니다`:t===0?`${nm} 전국 <b>${A.length.toLocaleString()}건</b> · 지역을 누르면 그 지역만 나옵니다`:`${nm} · 지금 화면에 ${L.length.toLocaleString()}건`;
  if(t<3){const C=new Map();for(const r of A){let g=C.get(r.k[t]);if(!g)C.set(r.k[t],g={n:0,a:0,o:0});g.n++;g.a+=r[10];g.o+=r[9]}
   let P=[...C].map(([k,g])=>{const la=g.a/g.n,ln=g.o/g.n,p=pj.containerPointFromCoords(new kakao.maps.LatLng(la,ln)),nm=label(k,0);return{k,nm,n:g.n,la,ln,x:p.x,y:p.y,X:p.x,Y:p.y,w:Math.max(66,nm.length*14+26),h:48}});
@@ -195,18 +201,18 @@ function draw(){
  const sg=p=>p.g.some(isS)?1:0;P.sort((a,b)=>(b.sel?1:0)-(a.sel?1:0)||sg(b)-sg(a)||b.n-a.n||a.g[0][6]-b.g[0][6]);const box=[];
  for(const p of P){const w=p.n>1?104:74,q=[p.x-w/2,p.y-42,p.x+w/2,p.y];const hit=!p.sel&&box.some(e=>q[0]<e[2]&&q[2]>e[0]&&q[1]<e[3]&&q[3]>e[1]);if(!hit)box.push(q);one(p,hit&&!sg(p)?99:1)}pins(new Set(L))
 }
-function one(p,lv){const g=p.g,m=Math.min(...g.map(r=>r[6])),kk=kd(g[0]),c='c'+(g.every(r=>r[0])?1:0)+(kk&&g.every(r=>kd(r)===kk)?' '+kk:''),pos=LL(g[0]),f=()=>g.length>1&&!(sel&&p.sel)?list(g):open_(g.length>1?sel:g[0],0);
+function one(p,lv){const g=p.g,m=Math.min(...g.map(r=>r[6])),kk=kd(g[0]),c='c'+(g.every(r=>r[0])?1:0)+(g.every(r=>r[0]&&r[13]===2)?' s2':'')+(kk&&g.every(r=>kd(r)===kk)?' '+kk:''),pos=LL(g[0]),f=()=>g.length>1&&!(sel&&p.sel)?list(g):open_(g.length>1?sel:g[0],0);
  ov.push(lv>5&&!p.sel?put(`<div class="d ${c}" role="button" aria-label="${E(g[0][2])}"></div>`,pos,1,f,.5):put(`<div class="p ${c}${p.sel?' on':''}" role="button" title="${E(g[0][2])}">${g.some(isS)?'★ ':''}${g.length>1?g.length+'건 ':''}${sh(m)}${g.length>1?'~':''}</div>`,pos,p.sel?9:3,f))}
-function list(g){sel=null;clear();const c=$('#card');c.style.display='block';c.scrollTop=0;c.innerHTML=`<button class="x" aria-label="닫기">×</button>${bk()}<h2>한 자리에 ${g.length}건</h2><div style="margin-top:12px">${[...g].sort((a,b)=>a[6]-b[6]).map(r=>`<button class="li" data-i="${R.indexOf(r)}"><b>${sh(r[6])}</b>${E(r[2].replace(/^(\S+\s+){2}/,''))}<br><span style="color:var(--sub)">${E(r[1])}</span><span class="tks">${tags(r)}</span></button>`).join('')}</div>`}
+function list(g){sel=null;clear();const c=$('#card');c.style.display='block';c.scrollTop=0;c.innerHTML=`<button class="x" aria-label="닫기">×</button>${bk()}<h2>${g.every(r=>r[0]===1&&r[13]===g[0][13])?'이 물건은 여러 개의 물건이 있는 물건입니다':'한 자리에 여러 물건이 있습니다'}</h2><p class="note" style="font-size:16px;margin-top:6px">모두 <b>${g.length}건</b>입니다. 호실을 누르면 설명이 나옵니다.${g[0][0]?' '+KD[g[0][13]]+'입니다.':''}</p><div style="margin-top:12px">${[...g].sort((a,b)=>a[6]-b[6]).map(r=>`<button class="li" data-i="${R.indexOf(r)}"><b>${sh(r[6])}</b>${E(r[2].replace(/^(\S+\s+){2}/,''))}<br><span style="color:var(--sub)">${E(r[1])}</span><span class="tks">${tags(r)}</span></button>`).join('')}</div>`}
 function clear(){geo.forEach(o=>o.setMap(null));geo=[];seq++}
 function open_(r,go){sel=cur=r;clear();const c=$('#card'),p=LL(r),pc=r[5]?Math.round(r[6]/r[5]*100):0;
  if(go){map.setLevel(3);map.setCenter(p);/* 설명 칸에 가리지 않게 */if(map.panBy)innerWidth<=760?map.panBy(0,Math.round(innerHeight*.2)):map.panBy(-180,0)}
  if(!inF(r))foc='';history.replaceState(null,'','#'+encodeURIComponent(r[1]));
  const no=r[1].match(/20\d\d타경\d+/)||[r[1]];
  c.style.display='block';c.dataset.v='';c.scrollTop=0;
- c.innerHTML=`<button class="x" aria-label="닫기">×</button>${bk()}<div class="no"><span class="tg c${r[0]}">${r[0]?KD[r[13]]:'법원 경매'}</span><span>${E(r[1])}</span></div>${sb(r).replace('data-st','data-one="1" data-st')}<h2>${E(r[2])}</h2>
+ c.innerHTML=`<button class="x" aria-label="닫기">×</button>${bk()}<div class="no"><span class="tg c${r[0]}${r[0]&&r[13]===2?' s2':''}">${r[0]?KD[r[13]]:'법원 경매'}</span><span>${E(r[1])}</span></div>${sb(r).replace('data-st','data-one="1" data-st')}<h2>${E(r[2])}</h2>
  ${r[12]?'':'<div style="margin-top:10px"><span class="tg w">자리 대략</span></div>'}<div style="margin-top:6px">${tags(r)}</div>${kd(r)==='uk'?'<p class="note" style="font-size:15.5px;margin-top:6px">싼 까닭이 법원 비고에 없습니다. 떠안을 보증금이 있는지 매각물건명세서부터 봅니다.</p>':''}
- <dl><dt>종류</dt><dd>${E(r[3].replace(/,/g,' · '))}</dd><dt>감정가</dt><dd>${won(r[5])}</dd><dt>최저가</dt><dd class="lo">${won(r[6])}${pc?` <span style="font-size:15px">(${pc}%)</span>`:''}</dd><dt>유찰</dt><dd>${r[7]}회</dd><dt>${r[0]?'입찰 마감':'입찰일'}</dt><dd>${day(r[8])}</dd></dl>
+ ${r[0]&&KW[r[13]]?`<p class="note" style="font-size:15.5px;margin-top:6px">${KW[r[13]]}</p>`:''}<dl><dt>종류</dt><dd>${E(r[3].replace(/,/g,' · '))}</dd><dt>감정가</dt><dd>${won(r[5])}</dd><dt>최저가</dt><dd class="lo">${won(r[6])}${pc?` <span style="font-size:15px">(${pc}%)</span>`:''}</dd><dt>유찰</dt><dd>${r[7]}회</dd><dt>${r[0]?'입찰 마감':'입찰일'}</dt><dd>${day(r[8])}</dd></dl>
  <div class="near" id="near">가까운 역과 학교를 찾는 중입니다.</div>
  <div class="bts"><button class="b" data-rv>로드뷰</button><button class="b" data-cp="${E(no[0])}">번호 복사</button><a class="b" target="_blank" rel="noopener" href="https://map.kakao.com/link/to/${encodeURIComponent(r[1].replace(/[,/]/g,' '))},${r[10]},${r[9]}">길찾기</a><a class="b" target="_blank" rel="noopener" href="${r[0]?'https://www.onbid.co.kr':'https://www.courtauction.go.kr/pgj/index.on'}">${r[0]?'온비드':'법원경매정보'}</a></div>
  <p class="note">${r[0]?'':'색은 법원 비고만 읽은 결과라 표시가 없어도 안전하다는 뜻이 아닙니다. '}권리는 확인하지 않은 공개 정보입니다. 취소·변경될 수 있으니 입찰 전에 원본을 꼭 확인합니다. 거리는 직선거리라 걷는 거리는 더 깁니다.<br>자료: ${r[0]?'공매 '+day(D.g):(q=>'법원 '+day(q[0])+' 조사, '+day(q[1])+' 입찰분까지')((D.n2||[]).includes(r[1].split(' ')[0])?D.c2:[D.c,D.cto])}${r[0]?' 조사':''}</p>`;
@@ -233,12 +239,12 @@ function go(q){q=q.trim();if(!q)return;const L=find(q);if(L.length)return show(L
 /* 분석실1에서 넘어올 때: #경매, #공매, #공매/아파트, 그 밖은 번호나 주소 */
 function hash(h){const m=h.match(/^(경매|공매)(?:\/([^/]+))?(?:\/(모든 물건|[1-5]억|10억))?$/);if(!m)return go(h);sel=cur=null;clear();$('#card').style.display='none';src=m[1]==='경매'?0:1;if(m[3])lm=parseInt(m[3])||0;foc='';const t=TY.find(x=>x[1]===(m[2]==='땅'?'토지':m[2]));ty=t?t[0]:'';ui();korea();draw()}
 function show(L){
- foc='';src=L[0][0];L=L.filter(r=>r[0]===src);if(!L.every(capOk)){const c=Math.ceil(Math.max(...L.map(r=>r[6]))/1e4);lm=L.every(r=>r.sm)&&c<=10?Math.max(lm,c>5?10:c):0}if(ty&&!L.some(r=>r[4]===ty))ty='';ui();
+ foc='';src=L[0][0];L=L.filter(r=>r[0]===src);if(!L.every(pkOk))pk=0;if(!L.every(capOk)){const c=Math.ceil(Math.max(...L.map(r=>r[6]))/1e4);lm=L.every(r=>r.sm)&&c<=10?Math.max(lm,c>5?10:c):0}if(ty&&!L.some(r=>r[4]===ty))ty='';ui();
  if(L.length===1||L.every(r=>r[9]===L[0][9]&&r[10]===L[0][10])){if(L.length===1)open_(L[0],1);else{map.setLevel(3);map.setCenter(LL(L[0]));list(L);draw()}}
  else{const b=new kakao.maps.LatLngBounds();L.forEach(r=>b.extend(LL(r)));map.setBounds(b);const c=$('#card');sel=null;clear();c.style.display='block';c.innerHTML=`<button class="x" aria-label="닫기">×</button><h2>${L.length}건 찾음</h2>${L.length>60?'<p class="note">앞의 60건만 적었습니다.</p>':''}<div style="margin-top:12px">${L.slice(0,60).map(r=>`<button class="li" data-i="${R.indexOf(r)}"><b>${sh(r[6])}</b>${E(r[2])}<br><span style="color:var(--sub)">${E(r[1])}</span></button>`).join('')}</div>`}}
-function ui(){document.body.className='t'+src;const P=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b))),N={};
- P('#src [data-s]',b=>+b.dataset.s===src);P('#lm button',b=>+b.dataset.l===lm);$('#ls').value=lm;document.querySelectorAll('#lm button').forEach(b=>{const c=+b.dataset.l;b.lastElementChild.textContent=R.filter(r=>r[0]===src&&(ty?r[4]===ty:!c||r[4]!=='S')&&(!c||r.sm&&r[6]<=c*1e4)).length.toLocaleString()});P('#ty button',b=>b.dataset.t===ty);
- R.forEach(r=>{if(r[0]===src&&capOk(r)){N[r[4]]=(N[r[4]]||0)+1;if(!lm||r[4]!=='S')N['']=(N['']||0)+1}});
+function ui(){if(!src)pk=0;document.body.className='t'+src+(pk?' k'+pk:'');{const C=k=>R.filter(r=>r[0]===1&&(!k||r[13]===k)&&capOk(r)&&(ty?r[4]===ty:!lm||r[4]!=='S')).length;$('#pk').innerHTML=src?[[0,'전체 공매'],[1,'압류공매'],[2,'신탁·기타']].map(([k,n])=>`<button data-pk="${k}" aria-pressed="${pk===k}">${k?`<i class="q${k}"></i>`:''}${n} <b>${C(k).toLocaleString()}</b></button>`).join(''):'';$('#pk').hidden=!src}const P=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b))),N={};
+ P('#src [data-s]',b=>+b.dataset.s===src);P('#lm button',b=>+b.dataset.l===lm);$('#ls').value=lm;document.querySelectorAll('#lm button').forEach(b=>{const c=+b.dataset.l;b.lastElementChild.textContent=R.filter(r=>r[0]===src&&pkOk(r)&&(ty?r[4]===ty:!c||r[4]!=='S')&&(!c||r.sm&&r[6]<=c*1e4)).length.toLocaleString()});P('#ty button',b=>b.dataset.t===ty);
+ R.forEach(r=>{if(r[0]===src&&pkOk(r)&&capOk(r)){N[r[4]]=(N[r[4]]||0)+1;if(!lm||r[4]!=='S')N['']=(N['']||0)+1}});
  document.querySelectorAll('#ty button').forEach(b=>{b.lastElementChild.textContent=N[b.dataset.t]||0;b.style.visibility=lm&&b.dataset.t==='E'?'hidden':''})}
 /* 주소 끝에 지금 탭을 적어 새로 고쳐도 그대로 */
 function tag(){history.replaceState(null,'','#'+encodeURIComponent((src?'공매':'경매')+'/'+(ty?TY.find(t=>t[0]===ty)[1]:'전체')+'/'+(lm?lm+'억':'모든 물건')))}
@@ -263,9 +269,10 @@ function meC(w,n,a){const c=$('#card');c.style.display='block';c.scrollTop=0;c.d
 function meF(){const q=$('#meq').value.trim(),no=()=>{msg('그 주소를 찾지 못했습니다. 다시 적어 주세요.');setTimeout(()=>msg(''),2500)};if(!q)return;gc.addressSearch(q,(d,t)=>t==='OK'&&d.length?meS(+d[0].y,+d[0].x,d[0].address_name||q):ps.keywordSearch(q,(k,u)=>u==='OK'&&k.length?meS(+k[0].y,+k[0].x,k[0].place_name):no()))}
 function meB(v){if(v==='find')return meF();if(v==='gps')return meL();if(v==='del'){try{localStorage.removeItem('my')}catch(e){}meO.forEach(o=>o.setMap(null));meO=[];return close_()}meP=1;close_();msg('지도에서 내 자리를 눌러 주세요.')}
 function wire(){
- $('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=+b.dataset.s;if(v===src)return;src=v;ty='';foc='';rm=0;ui();close_();wide()};
+ $('#src').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const v=+b.dataset.s;if(v===src)return;src=v;pk=0;ty='';foc='';rm=0;ui();close_();wide()};
  $('#ls').onchange=e=>$('#lm [data-l="'+e.target.value+'"]').click();
  $('#lm').onclick=$('#ty').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.l){lm=+b.dataset.l;keep();if(lm&&ty==='E')ty=''}else ty=b.dataset.t;ui();if(foc){const f=foc;if(!mine().length)rm=0;if(mine().length)return goR(f);close_();return korea()}if(sel&&!pass(sel))close_();else{if(!sel)tag();draw()}wide()};
+ $('#pk').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;pk=+b.dataset.pk;const f=foc;if(sel&&!pass(sel))close_();ui();if(f&&mine().length)return goR(f);if(f){close_();return korea()}draw();wide()};
  $('#q').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){go(e.target.value);e.target.blur()}};
  $('#card').onclick=e=>{const t=e.target,mb=t.closest('[data-me]');if(mb)return meB(mb.dataset.me);if(t.closest('.x')){const f=foc;close_();if(f)korea();return}const u=t.closest('[data-up]');if(u){if(u.dataset.up)return goR(u.dataset.up);close_();return korea()}if(t.closest('[data-bk]'))return goR(foc);const q=t.closest('[data-rm]');if(q){rm=+q.dataset.rm;mo=40;rlist();tag();return draw()}const z=t.closest('[data-st]');if(z){const r=R[+z.dataset.st];star(r);if($('#card').dataset.v==='star')return stars(1);if(z.dataset.one){z.outerHTML=sb(r).replace('data-st','data-one="1" data-st');return}return rlist(1)}const o=t.closest('[data-so]');if(o){so=+o.dataset.so;mo=40;return rlist()}if(t.closest('[data-mo]')){mo+=60;return rlist(1)}const l=t.closest('.li,.it');if(l&&l.dataset.sw)return show([R[+l.dataset.sw]]);if(l)return open_(R[+l.dataset.i],1);if(t.closest('[data-rv]'))return rv();const c=t.closest('[data-cp]');if(c)navigator.clipboard.writeText(c.dataset.cp).then(()=>{c.textContent='복사했습니다';setTimeout(()=>c.textContent='번호 복사',1500)},()=>{c.textContent=c.dataset.cp})};
  $('#rvx').onclick=rvx;
